@@ -1,0 +1,25 @@
+{
+  "_note": "Made-up email in the shape the Gmail trigger returns with Simplify off. Domains use the reserved .example ending and the IP is from a documentation range.",
+  "id": "18c2f0a9b1d3e4f5",
+  "threadId": "18c2f0a9b1d3e4f5",
+  "messageId": "<a1b2c3@mail.rnicrosoft-support.example>",
+  "subject": "Action required: your password expires today",
+  "date": "2026-12-05T04:00:00.000Z",
+  "from": {
+    "value": [{ "address": "no-reply@rnicrosoft-support.example", "name": "Microsoft 365" }],
+    "text": "Microsoft 365 <no-reply@rnicrosoft-support.example>"
+  },
+  "replyTo": {
+    "value": [{ "address": "helpdesk.reset@mailbox.example", "name": "" }],
+    "text": "helpdesk.reset@mailbox.example"
+  },
+  "headers": {
+    "authentication-results": "Authentication-Results: mx.google.com; dkim=none; spf=softfail (google.com: domain of transitioning no-reply@rnicrosoft-support.example does not designate 203.0.113.9 as permitted sender) smtp.mailfrom=rnicrosoft-support.example; dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=rnicrosoft-support.example",
+    "subject": "Subject: Action required: your password expires today"
+  },
+  "html": "<p>Your password expires today.</p><a href=\"http://203.0.113.9/owa/login.php\">https://login.microsoftonline.com</a> <a href=\"https://bit.ly/3xYz\">Keep my password</a>",
+  "text": "Your password expires today.",
+  "binary": {
+    "attachment_0": { "fileName": "Password_Reset.html", "mimeType": "text/html" }
+  }
+}

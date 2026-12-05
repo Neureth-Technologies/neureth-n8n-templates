@@ -6,8 +6,8 @@ Workflow templates for [n8n](https://n8n.io), built and tested by Neureth Consul
 
 | Folder | Templates about |
 | --- | --- |
-| [`security/`](security/) | Security operations: phishing triage, "was this you?" checks with the user, ticket clean-up |
-| [`odoo/`](odoo/) | Odoo: CRM leads from web forms, invoice follow-ups |
+| [`security/`](security/) | Security operations, starting with [phishing triage for Gmail](security/phishing-email-triage/) |
+| [`odoo/`](odoo/) | Odoo workflows |
 
 Each template folder holds:
 
