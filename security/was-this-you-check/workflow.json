@@ -1,0 +1,1050 @@
+{
+  "name": "Ask users \"Was this you?\" in Google Chat about security alerts, then close or escalate",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Ask \"Was this you?\" in Google Chat before you escalate\n\n### How it works\nMost account alerts are the person themselves: a new laptop, a trip, a VPN. This workflow asks them first, in a Google Chat direct message, and involves security only when needed.\n1. An alert arrives on the webhook from your identity provider, SIEM or any tool that can POST JSON. Common field names are read automatically.\n2. The person gets a red **Security alert** message with the cause, severity, time, place and device, and two answers.\n3. No answer? A strike is posted in the message's thread every 5 minutes. After strike 3 the alert is flagged.\n4. The message then changes. **Yes:** resolved. **No:** escalated, with what to do now. **No answer:** flagged, and an email goes to the person with security copied. The answer links close.\n5. A No, or nobody to ask, emails your security mailbox, and a Google Chat space too if set.\n\n### Setup\n1. In Google Cloud, turn on the Chat API and configure it. Set **Markup syntax** to **CHAT**.\n2. Connect Google Chat (OAuth2) in the three Chat steps, signed in as a shared security account; messages come from it.\n3. Connect Gmail in **Email the security mailbox**, and add Header Auth to the webhook.\n4. People must reach `/webhook-waiting/` on your n8n to answer.\n5. Fill in **Settings**, put your own address in **Sample alert** and run **Try it with a sample alert**. Tested on n8n 2.44.6.\n\n### Customization\nSeverities in `alwaysTellSecurityFor` reach security even after a Yes. Field names are mapped in **Read the alert**.\n\n**Want it wired to your own alerts?** Neureth Consultancy sets it up in your n8n and Google Workspace, after a free automation audit (the build is quoted): [www.neureth.com/audit](https://www.neureth.com/audit)",
+        "width": 660,
+        "height": 1080
+      },
+      "id": "d578652a-63d7-54ba-ddb4-e34190de67a8",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## An alert comes in\nAny tool that can POST JSON sends one alert per request. Or run the sample. **Settings** holds every value to change.",
+        "width": 880,
+        "height": 560,
+        "color": 7
+      },
+      "id": "fd416cb5-9f94-1c3e-ede6-db10cf33d42c",
+      "name": "Note: in",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Ask the person\nFinds or opens a direct message and posts the alert with two answer links. The same alert twice in a day is asked once.",
+        "width": 1120,
+        "height": 660,
+        "color": 7
+      },
+      "id": "ff1aa56e-6ff1-a670-0220-012895d242c1",
+      "name": "Note: ask",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Three strikes\nEach silent wait of `minutesBetweenStrikes` posts a strike in the question's thread. An answer stops them; the last strike flags the alert.",
+        "width": 1300,
+        "height": 500,
+        "color": 7
+      },
+      "id": "6cdf1017-23df-c30b-c33e-b58fd4866129",
+      "name": "Note: strikes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Close or escalate\nRewrites the question with the outcome, so its links close. No, no answer or nobody to ask: an email to security (no answer: to the person, security copied).",
+        "width": 1540,
+        "height": 500,
+        "color": 7
+      },
+      "id": "68dc2862-78d9-da02-faa2-b78918816a6e",
+      "name": "Note: act",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3300,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "was-this-you",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "d60ba803-4f65-75f2-2d30-7a1ef3043a57",
+      "name": "Security alert comes in",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "3d9b5198-1ab2-4d57-88e5-f9f2e57981e1"
+    },
+    {
+      "parameters": {},
+      "id": "6be22fd7-7869-cacc-9cad-c64d59bdbb1d",
+      "name": "Try it with a sample alert",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"body\": {\n    \"id\": \"sample-{{ $now.toFormat('yyyyLLdd-HHmmss') }}\",\n    \"title\": \"Sign-in from a new country\",\n    \"userEmail\": \"jane.doe@example.com\",\n    \"userName\": \"Jane Doe\",\n    \"time\": \"{{ $now.toISO() }}\",\n    \"location\": { \"city\": \"Frankfurt\", \"country\": \"Germany\" },\n    \"ip\": \"203.0.113.24\",\n    \"device\": \"Chrome on Windows\",\n    \"source\": \"Google Workspace\",\n    \"severity\": \"high\"\n  }\n}",
+        "options": {}
+      },
+      "id": "b2fe84ab-dd57-26a4-7502-66681079ee6f",
+      "name": "Sample alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6e25a5a-e8dc-51a2-3be0-237fdafb6e84",
+              "name": "ourDomains",
+              "type": "string",
+              "value": "example.com"
+            },
+            {
+              "id": "65efd83f-a76a-ed14-3770-bbac3a0968db",
+              "name": "securityMailbox",
+              "type": "string",
+              "value": "YOUR_SECURITY_MAILBOX"
+            },
+            {
+              "id": "d2d3341a-0a9c-c8ed-4c21-6eac18ff09a0",
+              "name": "securityTeamName",
+              "type": "string",
+              "value": "IT Security"
+            },
+            {
+              "id": "35d1fdbd-b619-f4d1-7814-8623b124919b",
+              "name": "strikes",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "22c9d4d5-a736-9be7-c287-4bc44bf61514",
+              "name": "minutesBetweenStrikes",
+              "type": "number",
+              "value": 5
+            },
+            {
+              "id": "199cb9b8-d9dc-ea25-7a68-7a0dc89dd729",
+              "name": "googleChatWebhookUrl",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "2e6332af-27d6-dee1-ad12-59bb0f378e2f",
+              "name": "accountSecurityUrl",
+              "type": "string",
+              "value": "https://myaccount.google.com/security"
+            },
+            {
+              "id": "4cb37050-7683-59bc-4e8d-0fe3503143ea",
+              "name": "alwaysTellSecurityFor",
+              "type": "string",
+              "value": "critical"
+            },
+            {
+              "id": "f351cafc-c907-d486-5d88-fe229c14f0fe",
+              "name": "doNotAsk",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "1b293869-5c0e-560c-9f09-a6bbab46d333",
+              "name": "timeZone",
+              "type": "string",
+              "value": "UTC"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0f5f30f9-f3a5-0deb-bb5d-36b451377758",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads one alert, whatever its tool calls the fields, decides whether the person can be\n// asked about it, and writes the Google Chat question. Settings ran just before, so its\n// values are here. %%YES%% and %%NO%% become the answer links in \"Ask: was this you?\".\nconst item = $input.first().json;\nconst raw = item.body !== undefined ? item.body : item;\nconst a = (Array.isArray(raw) ? raw[0] : raw) || {};\n\nconst str = (v) => (v === undefined || v === null ? '' : typeof v === 'object' ? '' : String(v)).trim();\nconst pick = (...vals) => { for (const v of vals) { const s = str(v); if (s) return s; } return ''; };\nconst lower = (v) => str(v).toLowerCase();\nconst list = (v) => lower(v).split(/[\\s,;]+/).filter(Boolean);\nconst obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});\n\n// Alert text goes into Google Chat and email. Strip what Chat reads as formatting or a\n// link, and defang web addresses, so nothing in an alert becomes clickable.\nconst clean = (t, max = 160) => str(t)\n  .replace(/https?:\\/\\//gi, (m) => m.toLowerCase().replace('http', 'hxxp'))\n  .replace(/[<>|*~`\"%]/g, ' ')\n  .replace(/\\s+/g, ' ').trim().slice(0, max);\n\nconst user = obj(a.user);\nconst actor = obj(a.actor);\nconst email = lower(pick(a.userEmail, a.user_email, a.email, user.email, user.mail,\n  typeof a.user === 'string' ? a.user : '', a.userPrincipalName, a.upn, actor.email, a.username));\nconst nameFromEmail = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\\b\\w/g, (c) => c.toUpperCase());\nconst name = clean(pick(a.userName, a.user_name, user.name, user.displayName, a.displayName, actor.name) || nameFromEmail, 80);\nconst firstName = name.split(' ')[0] || 'there';\n\nconst loc = a.location;\nconst where = clean(loc && typeof loc === 'object'\n  ? [loc.city, loc.region || loc.state, loc.country || loc.countryOrRegion].map(str).filter(Boolean).join(', ')\n  : pick(loc, [str(a.city), str(a.country)].filter(Boolean).join(', ')), 100);\nconst ip = clean(pick(a.ip, a.ipAddress, a.ip_address, a.sourceIp, a.src_ip, a.clientIp), 60);\nconst device = clean(pick(a.device, a.deviceName, a.userAgent, a.user_agent, a.app, a.application, a.client), 120);\nconst title = clean(pick(a.title, a.alertName, a.alert, a.event, a.eventName, a.name, a.rule, a.ruleName, a.summary), 120)\n  || 'Unusual activity on your account';\nconst source = clean(pick(a.source, a.product, a.vendor, a.tool), 60);\nconst severity = lower(pick(a.severity, a.priority, a.risk, a.riskLevel)).replace(/[^a-z0-9 -]/g, '').slice(0, 20) || 'medium';\nconst details = clean(pick(a.details, a.description), 300);\n\n// When it happened, in the team's time zone.\nconst whenRaw = pick(a.time, a.timestamp, a.eventTime, a.createdDateTime, a.created_at, a.date);\nlet when = whenRaw ? new Date(/^\\d+$/.test(whenRaw) ? Number(whenRaw) * (whenRaw.length <= 10 ? 1000 : 1) : whenRaw) : new Date();\nif (isNaN(when)) when = new Date();\nconst format = (d) => {\n  const opts = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' };\n  try { return new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: item.timeZone || 'UTC' }).format(d); }\n  catch (e) { return new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(d); }\n};\n\n// The same alert sent twice (tools retry webhooks) is asked about once a day.\n// Like all static data, this memory is kept only for runs of the published workflow.\nconst alertId = clean(pick(a.id, a.alertId, a.alert_id, a.eventId, a.uid), 100) || [email, title, when.toISOString().slice(0, 16)].join('|');\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {};\nconst now = Date.now();\nfor (const [k, t] of Object.entries(store.seen)) if (now - t > 24 * 60 * 60 * 1000) delete store.seen[k];\nconst duplicate = Boolean(store.seen[alertId]);\nstore.seen[alertId] = store.seen[alertId] || now;\n\nconst ourDomains = list(item.ourDomains);\nlet cannotAskReason = '';\nif (!email) cannotAskReason = 'The alert names no email address.';\nelse if (!/^[^\\s@<>()\",;:]+@[a-z0-9.-]+\\.[a-z]{2,}$/.test(email)) cannotAskReason = `\"${clean(email, 80)}\" is not an email address.`;\nelse if (ourDomains.length && !ourDomains.some((d) => email.endsWith('@' + d) || email.endsWith('.' + d))) cannotAskReason = `${email} is outside ourDomains, so it was not asked.`;\nelse if (list(item.doNotAsk).includes(email)) cannotAskReason = `${email} is on the doNotAsk list.`;\n\n// Strikes: each wait of minutesBetweenStrikes with no answer is one strike, posted in the\n// question's thread. The last strike flags the alert. 3 strikes x 5 minutes = 15 minutes.\nconst strikes = Math.min(10, Math.max(1, Math.round(Number(item.strikes) || 3)));\nconst interval = Math.max(1, Math.round(Number(item.minutesBetweenStrikes) || 5));\nconst mins = (n) => (n === 1 ? '1 minute' : `${n} minutes`);\nconst intervalText = mins(interval);\nconst totalText = mins(strikes * interval);\nconst team = clean(item.securityTeamName, 60) || 'IT Security';\nconst marks = { critical: '🔴', high: '🟠', medium: '🟡', low: '🟢' };\n\n// The facts block, shown in the question and kept when the question is edited later.\nconst facts = [\n  `${marks[severity] || '⚪'} *Severity:* ${severity.toUpperCase()}`,\n  `🕒 *When:* ${format(when)}`,\n  where || ip ? `📍 *Where:* ${[where, ip ? 'IP ' + ip : ''].filter(Boolean).join(' · ')}` : null,\n  device ? `💻 *Device:* ${device}` : null,\n  source ? `🔎 *Flagged by:* ${source}` : null,\n  details ? `📝 *Details:* ${details}` : null,\n].filter((l) => l !== null).join('\\n');\nconst headline = `*${title}* on your account${email ? ` (${email})` : ''}`;\n\nconst question = [\n  '🚨 *SECURITY ALERT · ACTION NEEDED* 🚨',\n  headline,\n  '',\n  facts,\n  '',\n  `*Was this you, ${firstName}?* Answer within ${totalText}:`,\n  '',\n  '✅ *<%%YES%%|Yes, it was me>*          🚫 *<%%NO%%|No, it wasn’t me>*',\n  '',\n  `If it wasn’t you, tap *No* now and ${team} will step in straight away.`,\n  strikes > 1\n    ? `⏰ No answer? A reminder comes in this thread every ${intervalText}. After strike ${strikes}, this is flagged to ${team}.`\n    : `⏰ No answer in ${intervalText}? This is flagged to ${team}.`,\n].join('\\n');\n\nreturn [{\n  json: {\n    next: duplicate ? 'duplicate' : cannotAskReason ? 'cannotAsk' : 'ask',\n    cannotAskReason,\n    alertId, title, severity, source, details,\n    userEmail: email, userName: name, firstName,\n    when: when.toISOString(), whenText: format(when), where, ip, device,\n    receivedAt: new Date(now).toISOString(), receivedText: format(new Date(now)),\n    question, headline, facts,\n    strikes, minutesBetweenStrikes: interval, intervalText, totalText,\n    securityMailbox: str(item.securityMailbox),\n    securityTeamName: team,\n    googleChatWebhookUrl: str(item.googleChatWebhookUrl),\n    accountSecurityUrl: str(item.accountSecurityUrl),\n    alwaysTellSecurityFor: str(item.alwaysTellSecurityFor),\n    timeZone: str(item.timeZone) || 'UTC',\n  },\n}];\n"
+      },
+      "id": "1fae66bb-4593-6c1c-0340-5b3bfd53fa88",
+      "name": "Read the alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "3b04c991-79e4-f744-5de7-1263f75154e6",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "ask"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Ask them"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "042b1048-c394-a591-1821-e7dba1aec603",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "cannotAsk"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Report it"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "4242e182-8229-97bd-0f70-683daaccf3b6",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "duplicate"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Already asked"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8589d278-fbf3-8c7a-9a32-450005be47e6",
+      "name": "Ask, report or skip?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chat.googleapis.com/v1/spaces:setup",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleChatOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ space: { spaceType: 'DIRECT_MESSAGE' }, memberships: [{ member: { name: 'users/' + $json.userEmail, type: 'HUMAN' } }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "c4267699-984d-8bfc-7bff-4553f4f90acd",
+      "name": "Open a chat with them",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "344e845f-1733-b2c6-2def-b17626641682",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "spaces/"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eaafd7dd-386a-6235-72cd-592793efcb44",
+      "name": "Chat opened?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "create",
+        "spaceId": "={{ $json.name }}",
+        "jsonParameters": false,
+        "messageUi": {
+          "text": "={{ $('Read the alert').first().json.question.replaceAll('%%YES%%', $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'answer=yes').replaceAll('%%NO%%', $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'answer=no') }}"
+        },
+        "additionalFields": {}
+      },
+      "id": "9d5d56a5-8498-ca46-50d6-79655c578257",
+      "name": "Ask: was this you?",
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        60
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "344e845f-1733-b2c6-2def-b17626641682",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "spaces/"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ac2e4a3-999c-5d5f-d6e0-e1d4e57842f0",
+      "name": "Question posted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": "={{ $('Read the alert').first().json.minutesBetweenStrikes }}",
+        "resumeUnit": "minutes",
+        "options": {
+          "ignoreBots": true
+        }
+      },
+      "id": "6d36a43d-f132-c743-c6c1-697e405a7bcc",
+      "name": "Wait for the answer",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        -40
+      ],
+      "webhookId": "597affef-f34c-78c9-305f-3d7a8bdf6bdc"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Answer recorded</title></head><body style=\"margin:0;background:#f2f4f7;font-family:Arial,Helvetica,sans-serif;\"><div style=\"max-width:420px;margin:12vh auto;padding:28px 24px;background:#fff;border:1px solid #e4e7ec;border-radius:12px;text-align:center;\"><div style=\"font-size:40px;line-height:1;\">&#10004;</div><h1 style=\"font-size:20px;margin:14px 0 8px;color:#1f2328;\">Answer recorded</h1><p style=\"font-size:15px;line-height:22px;color:#57606a;margin:0;\">Thank you. Go back to Google Chat: the alert message now shows what happens next. You can close this tab.</p></div></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3bdc93b7-38da-4b0d-b572-813e41ce0f45",
+      "name": "Show the confirmation page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2220,
+        -40
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs each time the wait ends. An answer stops the reminders; a silent wait is one more\n// strike, posted in the question's thread. The last strike flags the alert to security.\nconst a = $('Read the alert').first().json;\nconst question = $('Ask: was this you?').first().json;\nconst query = $input.first().json.query || {};\nconst answer = String(query.answer || '').toLowerCase();\nconst answered = answer === 'yes' || answer === 'no';\nconst strike = answered ? $runIndex : $runIndex + 1;\nconst last = !answered && strike >= a.strikes;\nconst left = a.strikes - strike;\nconst team = a.securityTeamName;\nconst next = left === 1 ? `In ${a.intervalText} this alert is flagged to ${team}.` : `Next reminder in ${a.intervalText}.`;\n\nconst strikeText = answered ? '' : last\n  ? [\n    `🚩 *Strike ${strike} of ${a.strikes} · Flagged to ${team}*`,\n    `No answer in ${a.totalText}. ${team} has been alerted, and an email has gone to you and to them. Please reply to that email now.`,\n  ].join('\\n')\n  : [\n    `${left === 1 ? '⚠️' : '⏰'} *Strike ${strike} of ${a.strikes} · ${left === 1 ? 'Last reminder' : 'Reminder'}*`,\n    `We still need your answer to the security alert above. Tap *Yes* or *No* in that message. ${next}`,\n  ].join('\\n');\n\nconst messageName = String(question.name || '');\nreturn [{\n  json: {\n    answered,\n    answer: answered ? answer : '',\n    strike,\n    last,\n    strikeText,\n    space: messageName.split('/messages/')[0],\n    thread: question.thread && question.thread.name ? question.thread.name : '',\n  },\n}];\n"
+      },
+      "id": "2ca76b4f-2229-f45c-5ba8-f62bcd9d4593",
+      "name": "Check the answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "830aa358-1417-0b16-b047-5d73f66d5cbd",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.answered }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ba393f8-ceec-33ef-d9a2-b57c5d146136",
+      "name": "Answered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2660,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://chat.googleapis.com/v1/\" + $json.space + \"/messages\" }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleChatOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "messageReplyOption",
+              "value": "REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.strikeText, thread: { name: $json.thread } }) }}",
+        "options": {}
+      },
+      "id": "48e55955-f743-0ce6-fabd-d6b7d955b19a",
+      "name": "Post a strike in the thread",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        -180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5c24035c-5b16-3a53-a2f8-fae38182352a",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Check the answer').last().json.last }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "672af0e7-f8cd-42b8-ea31-c05cab4f9b90",
+      "name": "Last strike?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3100,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Works out what happened (yes, no, no answer, or not asked). Writes the new text for the\n// question message, so the answer shows inside it and its links close, and, when the\n// security team needs to know, the email and the Chat post.\nconst a = $('Read the alert').first().json;\nconst input = $input.first().json;\nconst opened = $('Open a chat with them').isExecuted;\nconst asked = $('Ask: was this you?').isExecuted;\nconst question = asked ? $('Ask: was this you?').first().json : {};\nconst posted = asked && /^spaces\\/[^/]+\\/messages\\//.test(String(question.name || ''));\nconst checked = $('Check the answer').isExecuted ? $('Check the answer').first().json : null;\nconst answer = checked ? checked.answer : '';\nconst strikes = checked ? checked.strike : 0;\nconst reminders = `${strikes} ${strikes === 1 ? 'reminder' : 'reminders'}`;\n\nlet outcome;\nlet notAskedWhy = a.cannotAskReason;\nif (posted && (answer === 'yes' || answer === 'no')) outcome = answer;\nelse if (posted) outcome = 'noAnswer';\nelse {\n  outcome = 'notAsked';\n  if (!notAskedWhy) {\n    const err = input.error;\n    const msg = err && typeof err === 'object' ? err.message || err.status : err;\n    notAskedWhy = `Google Chat could not ${opened && asked ? 'post the question to' : 'open a chat with'} ${a.userEmail}${msg ? ': ' + String(msg).slice(0, 200) : '.'}`;\n  }\n}\n\nconst lower = (v) => String(v || '').toLowerCase();\nconst fyi = outcome === 'yes' && lower(a.alwaysTellSecurityFor).split(/[\\s,;]+/).filter(Boolean).includes(lower(a.severity));\nconst tellSecurity = outcome !== 'yes' || fyi;\nconst team = a.securityTeamName;\nconst who = a.userName ? `${a.userName} (${a.userEmail})` : a.userEmail || 'nobody named in the alert';\nconst name = a.userName || a.userEmail || 'the person';\nconst answeredAt = new Date().toISOString();\nconst fmt = (iso) => {\n  try {\n    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short', timeZone: a.timeZone }).format(new Date(iso));\n  } catch (e) { return iso; }\n};\nconst helpUrl = /^https:\\/\\/[^\\s<>|]+$/.test(a.accountSecurityUrl) ? a.accountSecurityUrl : '';\n\n// The question, rewritten with its outcome. Same message, so the answer links disappear.\nconst edits = {\n  yes: [\n    '✅ *RESOLVED · You confirmed this was you*',\n    a.headline, '', a.facts, '',\n    `Answered ${fmt(answeredAt)}. Nothing more to do. Thanks, ${a.firstName}.`,\n  ],\n  no: [\n    '🔴 *ESCALATED · You said this wasn’t you*',\n    a.headline, '', a.facts, '',\n    '*Do these now:*',\n    helpUrl ? `1️⃣ Change your password on <${helpUrl}|your account security page>.` : '1️⃣ Change your password.',\n    '2️⃣ On the same page, sign out of every device you don’t recognise.',\n    '3️⃣ Don’t approve any sign-in prompt you didn’t start yourself.',\n    '',\n    `${team} has been alerted and will contact you. Answered ${fmt(answeredAt)}.`,\n  ],\n  noAnswer: [\n    `⏱️ *NO ANSWER · Passed to ${team}*`,\n    a.headline, '', a.facts, '',\n    `No answer after ${reminders} in ${a.totalText}, so these answer links have closed. ${team} has been alerted and has emailed you.`,\n  ],\n};\nconst editedText = posted ? edits[outcome].join('\\n') : '';\n\n// The email to the security mailbox. Alert values were cleaned in \"Read the alert\";\n// esc() makes them safe for HTML.\nconst esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst RED = '#912018';\nconst AMBER = '#b54708';\nconst GREEN = '#067647';\nconst look = {\n  no: { tag: '[Not them]', colour: RED, kicker: 'Escalation', title: `${name} says it wasn’t them`, chat: `🚨 *${name} says it wasn’t them*` },\n  noAnswer: { tag: '[No answer]', colour: AMBER, kicker: `Flagged to ${team}`, title: 'No answer to a security alert', chat: `🚩 *No answer from ${name}* after ${reminders} in ${a.totalText}` },\n  notAsked: { tag: '[Not asked]', colour: AMBER, kicker: 'Needs a check', title: a.userEmail ? `Could not ask ${name}` : 'Could not ask anyone', chat: `⚠️ *Could not ask ${name}*` },\n  yes: { tag: '[Confirmed]', colour: GREEN, kicker: 'For your records', title: `${name} confirmed it was them`, chat: `✅ *${name} confirmed it was them*` },\n}[outcome];\n\nconst answerText = {\n  yes: `Yes, it was me (${fmt(answeredAt)})`,\n  no: `No, it wasn’t me (${fmt(answeredAt)})`,\n  noAnswer: `No answer after ${reminders} in ${a.totalText}`,\n  notAsked: `Not asked: ${notAskedWhy}`,\n}[outcome];\n\nconst rows = [\n  ['Person', who],\n  ['Alert', `${a.title} (${a.severity})`],\n  ['When', a.whenText],\n  ...(a.where || a.ip ? [['Where', [a.where, a.ip ? 'IP ' + a.ip : ''].filter(Boolean).join(' · ')]] : []),\n  ...(a.device ? [['Device', a.device]] : []),\n  ...(a.source ? [['Source', a.source]] : []),\n  ...(a.details ? [['Details', a.details]] : []),\n  ['Alert ID', a.alertId],\n  ['Answer', answerText],\n];\nconst nextSteps = {\n  no: 'Treat it as a possible account takeover:<br>1. Reset the password and sign the person out of every session.<br>2. Look for new mail forwarding rules, app passwords and third-party app access.<br>3. Review the account’s recent sign-ins and activity.',\n  noAnswer: `<b>${esc(a.firstName)}:</b> reply to this email now to say whether it was you.${helpUrl ? ` If it wasn’t, first change your password on <a href=\"${esc(helpUrl)}\" style=\"color:#b54708;\">your account security page</a>.` : ''}<br><b>${esc(team)}:</b> if no reply comes soon, reach ${esc(a.firstName)} by phone or in person.`,\n  notAsked: 'Check this alert yourself, or reach the person another way.',\n  yes: '',\n}[outcome];\n\nconst emailBody = [\n  '<div style=\"margin:0;padding:24px 12px;background:#f2f4f7;\">',\n  '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e7ec;border-radius:10px;font-family:Arial,Helvetica,sans-serif;\">',\n  `<tr><td style=\"background:${look.colour};padding:20px 24px;border-radius:9px 9px 0 0;\">`,\n  `<div style=\"font-size:12px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:#ffffff;font-weight:bold;\">${look.kicker}</div>`,\n  `<div style=\"font-size:22px;line-height:28px;color:#ffffff;font-weight:bold;margin-top:6px;\">${esc(look.title)}</div></td></tr>`,\n  '<tr><td style=\"padding:24px;font-size:15px;line-height:22px;color:#1f2328;\">',\n  outcome === 'noAnswer' ? `<p style=\"margin:0 0 18px;\">Hi ${esc(a.firstName)}, we asked you in Google Chat whether this was you and sent ${reminders} over ${esc(a.totalText)}, with no answer. It is now flagged to ${esc(team)}, copied on this email.</p>` : '',\n  `<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:#f6f8fa;border-left:4px solid ${look.colour};margin:0 0 22px;\">`,\n  rows.map(([k, v]) => `<tr><td style=\"padding:8px 12px;font-size:13px;color:#57606a;width:90px;vertical-align:top;\">${k}</td><td style=\"padding:8px 12px 8px 0;font-size:14px;color:#1f2328;vertical-align:top;word-break:break-word;\">${esc(v)}</td></tr>`).join(''),\n  '</table>',\n  nextSteps ? `<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:#fffaeb;border:1px solid #fedf89;border-radius:6px;\"><tr><td style=\"padding:14px 16px;font-size:14px;line-height:21px;color:#1f2328;\"><b>What to do</b><br>${nextSteps}</td></tr></table>` : '',\n  '</td></tr>',\n  `<tr><td style=\"padding:14px 24px;background:#f6f8fa;border-top:1px solid #e4e7ec;border-radius:0 0 9px 9px;font-size:12px;line-height:18px;color:#57606a;\">Automatic check by ${esc(team)} &middot; alert received ${esc(a.receivedText)}${outcome === 'notAsked' ? '' : ` &middot; asked in Google Chat, reminders every ${esc(a.intervalText)}`}</td></tr>`,\n  '</table></div>',\n].join('');\n\nconst chatText = [\n  look.chat,\n  `*Alert:* ${a.title} (${a.severity})`,\n  `*When:* ${a.whenText}`,\n  a.where || a.ip ? `*Where:* ${[a.where, a.ip ? 'IP ' + a.ip : ''].filter(Boolean).join(' · ')}` : '',\n  a.device ? `*Device:* ${a.device}` : '',\n  outcome === 'notAsked' ? `*Why:* ${notAskedWhy.replace(/[<>|*~`]/g, ' ')}` : '',\n  a.securityMailbox ? `Details went to ${a.securityMailbox}.` : '',\n].filter(Boolean).join('\\n');\n\nreturn [{\n  json: {\n    outcome,\n    alertId: a.alertId,\n    userEmail: a.userEmail,\n    questionMessage: posted ? question.name : '',\n    editedText,\n    tellSecurity,\n    emailSubject: `${look.tag} ${a.title} · ${a.userEmail || 'no user'}`,\n    // No answer: the person gets the email, with security copied and replies going to\n    // security. Every other outcome goes to the security mailbox only.\n    emailTo: outcome === 'noAnswer' ? a.userEmail : a.securityMailbox,\n    emailCc: outcome === 'noAnswer' ? a.securityMailbox : '',\n    emailReplyTo: a.securityMailbox,\n    emailBody,\n    chatText,\n    securityMailbox: a.securityMailbox,\n    securityTeamName: team,\n    googleChatWebhookUrl: a.googleChatWebhookUrl,\n  },\n}];\n"
+      },
+      "id": "7f60f71e-c2c4-a7ce-ac7b-d4d6d484affa",
+      "name": "Read the answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "52ce841a-2d89-e105-a273-76c6928ee730",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.questionMessage }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22c3d99e-6349-974e-2e5b-90b8b5590d89",
+      "name": "Question to update?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "update",
+        "messageId": "={{ $json.questionMessage }}",
+        "jsonParameters": false,
+        "updateFieldsUi": {
+          "text": "={{ $json.editedText }}"
+        }
+      },
+      "id": "ac09da57-0993-4033-9b6b-0af0875ea8a9",
+      "name": "Show the answer in the question",
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        3780,
+        160
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f355b4de-3d2e-8fb4-a29a-b623b321bfbb",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Read the answer').first().json.tellSecurity }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "63320b96-fe6d-a422-0b5c-abb670cc9039",
+      "name": "Tell security?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4000,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Read the answer').first().json.emailTo }}",
+        "subject": "={{ $('Read the answer').first().json.emailSubject }}",
+        "emailType": "html",
+        "message": "={{ $('Read the answer').first().json.emailBody }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "={{ $('Read the answer').first().json.securityTeamName }}",
+          "ccList": "={{ $('Read the answer').first().json.emailCc }}",
+          "replyTo": "={{ $('Read the answer').first().json.emailReplyTo }}"
+        }
+      },
+      "id": "14fe53b9-fb06-62ad-a5dd-43a95e361a6f",
+      "name": "Email the security mailbox",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8c4c35d0-1a83-95e4-be50-bbe4f5ffdece",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "leftValue": "={{ $('Read the answer').first().json.googleChatWebhookUrl }}",
+              "rightValue": "https://"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b64dad7a-f539-8a31-c9b4-d67182aace7e",
+      "name": "Google Chat space set up?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Read the answer').first().json.googleChatWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $('Read the answer').first().json.chatText }) }}",
+        "options": {}
+      },
+      "id": "0051603c-4f9e-9005-dbbd-35bea1cb756a",
+      "name": "Post to the security space",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4680,
+        140
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Security alert comes in": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try it with a sample alert": {
+      "main": [
+        [
+          {
+            "node": "Sample alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample alert": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read the alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the alert": {
+      "main": [
+        [
+          {
+            "node": "Ask, report or skip?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask, report or skip?": {
+      "main": [
+        [
+          {
+            "node": "Open a chat with them",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Open a chat with them": {
+      "main": [
+        [
+          {
+            "node": "Chat opened?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat opened?": {
+      "main": [
+        [
+          {
+            "node": "Ask: was this you?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask: was this you?": {
+      "main": [
+        [
+          {
+            "node": "Question posted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question posted?": {
+      "main": [
+        [
+          {
+            "node": "Wait for the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the answer": {
+      "main": [
+        [
+          {
+            "node": "Show the confirmation page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show the confirmation page": {
+      "main": [
+        [
+          {
+            "node": "Check the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the answer": {
+      "main": [
+        [
+          {
+            "node": "Answered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answered?": {
+      "main": [
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post a strike in the thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post a strike in the thread": {
+      "main": [
+        [
+          {
+            "node": "Last strike?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last strike?": {
+      "main": [
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the answer": {
+      "main": [
+        [
+          {
+            "node": "Question to update?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question to update?": {
+      "main": [
+        [
+          {
+            "node": "Show the answer in the question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell security?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show the answer in the question": {
+      "main": [
+        [
+          {
+            "node": "Tell security?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell security?": {
+      "main": [
+        [
+          {
+            "node": "Email the security mailbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Email the security mailbox": {
+      "main": [
+        [
+          {
+            "node": "Google Chat space set up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Chat space set up?": {
+      "main": [
+        [
+          {
+            "node": "Post to the security space",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
