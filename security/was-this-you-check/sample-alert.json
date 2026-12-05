@@ -1,0 +1,12 @@
+{
+  "id": "alert-1042",
+  "title": "Sign-in from a new country",
+  "userEmail": "jane.doe@example.com",
+  "userName": "Jane Doe",
+  "time": "2026-12-05T08:30:00Z",
+  "location": { "city": "Frankfurt", "country": "Germany" },
+  "ip": "203.0.113.24",
+  "device": "Chrome on Windows",
+  "source": "Google Workspace",
+  "severity": "high"
+}
