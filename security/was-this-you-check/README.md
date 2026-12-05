@@ -102,7 +102,7 @@ Alert text is cleaned before it reaches Chat or email: Chat formatting, angle br
 
 ## Want the whole pipeline built for you?
 
-This template is one stage of a larger job. **Neureth Consultancy**, a service of Neureth Technologies Private Limited, builds security automation end to end: from your alert sources, through enrichment, triage and the user check, to response and the record in your ticketing tool, with no manual hand-offs between stages. Everything runs inside your own n8n and Google Workspace, documented and handed over to your team.
+This template is one stage of a larger job. **Neureth Consultancy Services**, part of Neureth Technologies Private Limited, builds security automation end to end: from your alert sources, through enrichment, triage and the user check, to response and the record in your ticketing tool, with no manual hand-offs between stages. Everything runs inside your own n8n and Google Workspace, documented and handed over to your team.
 
 - **Start with a free automation audit.** We map how your alerts flow today and rank what to automate by the hours it returns. No fee, nothing to sign, and the audit is yours to keep. The build it recommends is quoted.
 - **Lifetime Free Maintenance Guarantee\*.** Defects in what we deliver are fixed at our cost, for as long as it runs as delivered. \*[Terms](https://www.neureth.com/services/terms#maintenance-guarantee)
