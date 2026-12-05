@@ -165,7 +165,7 @@
               "id": "50898a13-caea-883d-7176-91b5d60d5ab5",
               "name": "securityMailbox",
               "type": "string",
-              "value": "security@example.com"
+              "value": "YOUR_SECURITY_MAILBOX"
             },
             {
               "id": "38cca9c5-a7ac-34f2-9b21-25ea20718a73",
