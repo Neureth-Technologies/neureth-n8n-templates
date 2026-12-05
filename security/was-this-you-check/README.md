@@ -100,9 +100,15 @@ Alert text is cleaned before it reaches Chat or email: Chat formatting, angle br
 - One alert per request. A JSON array is accepted, but only its first alert is asked about.
 - What leaves your n8n: the question and strikes go to Google Chat, the emails to Gmail. Nothing else is sent anywhere.
 
-## Need it wired to your own alerts?
+## Want the whole pipeline built for you?
 
-Neureth Consultancy sets it up in your own n8n and Google Workspace, connected to the alerts you already have, with your escalation contacts and strike timing. It starts with a free automation audit, with no fee and nothing to sign; the build is quoted after it. [www.neureth.com/audit](https://www.neureth.com/audit)
+This template is one stage of a larger job. **Neureth Consultancy**, a service of Neureth Technologies Private Limited, builds security automation end to end: from your alert sources, through enrichment, triage and the user check, to response and the record in your ticketing tool, with no manual hand-offs between stages. Everything runs inside your own n8n and Google Workspace, documented and handed over to your team.
+
+- **Start with a free automation audit.** We map how your alerts flow today and rank what to automate by the hours it returns. No fee, nothing to sign, and the audit is yours to keep. The build it recommends is quoted.
+- **Lifetime Free Maintenance Guarantee\*.** Defects in what we deliver are fixed at our cost, for as long as it runs as delivered. \*[Terms](https://www.neureth.com/services/terms#maintenance-guarantee)
+- **Book the free audit (45 minutes):** [portal.neureth.com/book/free-audit](https://portal.neureth.com/book/free-audit?from=github)
+- **Or write to us:** [www.neureth.com/contact](https://www.neureth.com/contact). We reply within one business day.
+- **Follow our work:** [LinkedIn](https://www.linkedin.com/company/neureth-technologies) · [YouTube](https://www.youtube.com/@neureth)
 
 ## Files
 
