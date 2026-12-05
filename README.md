@@ -29,4 +29,8 @@ MIT. See [LICENSE](LICENSE).
 
 ## Contact
 
-Want a workflow like these built for your own stack, in your own cloud account? Start at [neureth.com/audit](https://www.neureth.com/audit).
+Want a workflow like these built end to end for your own stack, in your own cloud account, with no manual hand-offs between stages? It starts with a free automation audit; the build is quoted, and what we deliver carries our Lifetime Free Maintenance Guarantee\* (\*[terms](https://www.neureth.com/services/terms#maintenance-guarantee)).
+
+- **Book the free audit (45 minutes):** [portal.neureth.com/book/free-audit](https://portal.neureth.com/book/free-audit?from=github)
+- **Or write to us:** [www.neureth.com/contact](https://www.neureth.com/contact). We reply within one business day.
+- **Follow our work:** [LinkedIn](https://www.linkedin.com/company/neureth-technologies) · [YouTube](https://www.youtube.com/@neureth)

@@ -85,9 +85,15 @@ The total is capped at 100. Claude's points can only raise a score, never lower 
 
 Thresholds live in **Settings**. Points live in **Check sender, links and attachments**. Alert subjects start with `[Phishing]` or `[Escalation]`, so a Gmail filter can label them in the security mailbox.
 
-## Need it across your organisation?
+## Want the whole pipeline built for you?
 
-This template protects the inboxes you connect. Neureth Consultancy sets it up across every mailbox in your organisation, inside your own n8n and Google Workspace, with your thresholds, escalation contacts and alert channels. It starts with a free automation audit, with no fee and nothing to sign; the build is quoted after it. [www.neureth.com/audit](https://www.neureth.com/audit)
+This template is one stage of a larger job. **Neureth Consultancy**, a service of Neureth Technologies Private Limited, builds security automation end to end: from every mailbox and alert source, through scoring, enrichment and triage, to warnings, response and the record in your ticketing tool, with no manual hand-offs between stages. Everything runs inside your own n8n and Google Workspace, documented and handed over to your team.
+
+- **Start with a free automation audit.** We map how your alerts flow today and rank what to automate by the hours it returns. No fee, nothing to sign, and the audit is yours to keep. The build it recommends is quoted.
+- **Lifetime Free Maintenance Guarantee\*.** Defects in what we deliver are fixed at our cost, for as long as it runs as delivered. \*[Terms](https://www.neureth.com/services/terms#maintenance-guarantee)
+- **Book the free audit (45 minutes):** [portal.neureth.com/book/free-audit](https://portal.neureth.com/book/free-audit?from=github)
+- **Or write to us:** [www.neureth.com/contact](https://www.neureth.com/contact). We reply within one business day.
+- **Follow our work:** [LinkedIn](https://www.linkedin.com/company/neureth-technologies) · [YouTube](https://www.youtube.com/@neureth)
 
 ## Files
 
