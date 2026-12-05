@@ -1,0 +1,1487 @@
+{
+  "name": "Turn website form enquiries into Odoo CRM leads with dedupe, owner routing, a follow-up To-Do and Google Chat alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Turn website form enquiries into Odoo CRM leads, without duplicates\n\n### How it works\n1. Your website form posts to the webhook, as JSON or a plain HTML form. Names like `your-email` or `fields[email][value]` are understood.\n2. Spam is dropped quietly: a honeypot field, forms sent too fast, too many links, floods and repeated sends.\n3. The visitor gets an answer at once: JSON, a thank-you page or a redirect.\n4. Odoo is checked by email. An **open lead** gets a note, not a duplicate; a matching contact is flagged.\n5. Keywords in the topic pick the **team and owner**, and a **To-Do** is scheduled, due in business days.\n6. The owner gets a **Google Chat** message with the details; your team space gets a short post that @mentions them.\n7. If Odoo is down, the owner still gets the enquiry in Chat.\n\n### Setup\n1. Connect an Odoo API key in the Odoo steps (Odoo 19+; older Odoo: use Username & Password).\n2. Connect Google Chat (OAuth2) in the Chat steps. In Google Cloud, set the Chat API's Markup syntax to CHAT.\n3. Fill in **Settings** (set an owner), run the sample, then point your form at the webhook. Tested on n8n 2.44.6 with Odoo 20.\n\n### Customization\nRoutes (keywords → team, owner, tags), follow-up days and spam limits are in **Settings**. Nothing is installed in Odoo.\n\n### Want the whole pipeline in sync?\nThis template is one step. For complete orchestration, with forms, Odoo, Chat, email and follow-ups kept in sync and no manual hand-offs, **book a free automation audit** with Neureth Consultancy Services first. The build is quoted, and once it's delivered it carries our **Lifetime Free Maintenance Guarantee***: defects fixed at our cost for as long as it runs as delivered.\n[Book the free audit](https://portal.neureth.com/book/free-audit?from=n8n) · [Contact us](https://www.neureth.com/contact) · *[Terms](https://www.neureth.com/services/terms#maintenance-guarantee)",
+        "width": 660,
+        "height": 1200
+      },
+      "id": "6bab92cc-7dcf-b4be-18d7-8eb37cb3285a",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## The form posts\nAny website form, or run the sample. **Settings** holds every value to change.",
+        "width": 880,
+        "height": 560,
+        "color": 7
+      },
+      "id": "3d825dd7-7a72-53a8-b250-5f8068ccc463",
+      "name": "Note: in",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Spam out, answer back\nSpam and double clicks stop here, quietly. The form is answered before Odoo is touched.",
+        "width": 640,
+        "height": 560,
+        "color": 7
+      },
+      "id": "2736f5a5-f3a4-21f0-698d-c4795e143e01",
+      "name": "Note: answer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Look it up in Odoo\nUsers, team, contact, open leads, tags, source and the To-Do type are found by name, so no ids are hard-coded.",
+        "width": 1760,
+        "height": 560,
+        "color": 7
+      },
+      "id": "bf1b918a-6a08-b640-5768-d11ab5abb503",
+      "name": "Note: lookups",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## New lead, or a note on the open one\nThen a follow-up To-Do for the owner, due in business days.",
+        "width": 1320,
+        "height": 660,
+        "color": 7
+      },
+      "id": "6b3a6374-633e-583d-5718-ced516421e68",
+      "name": "Note: write",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3280,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Tell the owner\nA direct message with the details, and a short space post that @mentions the owner.",
+        "width": 1560,
+        "height": 560,
+        "color": 7
+      },
+      "id": "2b288c9a-b047-ce07-66d1-2b62a943efed",
+      "name": "Note: chat",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4620,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "website-enquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "116c5ebb-a36d-74f3-de87-c9d5ca1fab6c",
+      "name": "Website form posts",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "9996f6af-73cc-7b55-de2b-4a0f37c3a578"
+    },
+    {
+      "parameters": {},
+      "id": "8f043b37-9d58-572c-cebf-0422ba52eff2",
+      "name": "Try it with a sample enquiry",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"headers\": { \"content-type\": \"application/json\" },\n  \"body\": {\n    \"name\": \"Jane Doe\",\n    \"email\": \"jane.doe@example.com\",\n    \"company\": \"Example Ltd\",\n    \"phone\": \"+1 555 0100\",\n    \"topic\": \"Pricing\",\n    \"message\": \"Hi, we would like a quote for automating our order intake. Could we talk next week?\",\n    \"page\": \"https://www.example.com/contact?utm_source=newsletter&utm_medium=email&utm_campaign=spring\",\n    \"consent\": \"yes\",\n    \"started_at\": \"{{ $now.minus({ seconds: 40 }).toMillis() }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "e11a1231-105a-02c5-a218-c6364c6f369f",
+      "name": "Sample enquiry",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd5bffde-6081-4c8c-8f21-2dca425a0e55",
+              "name": "odooUrl",
+              "type": "string",
+              "value": "https://your-company.odoo.com"
+            },
+            {
+              "id": "28716d8c-1938-05cc-faf8-3c028ca23de7",
+              "name": "defaultTeam",
+              "type": "string",
+              "value": "Sales"
+            },
+            {
+              "id": "623e81f2-d131-deaf-ce8d-1dddc6caf694",
+              "name": "defaultOwnerLogin",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "12c69e4b-f6e0-2f6c-62a9-8251386686ac",
+              "name": "routes",
+              "type": "string",
+              "value": "support, bug, invoice => Support => support.lead@example.com; partner, reseller => Partners => partners.lead@example.com"
+            },
+            {
+              "id": "0961f328-992f-f039-3d48-a55b6e7c0b43",
+              "name": "tags",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "05ce1c7c-5b6b-f82b-0513-ea2752cdea51",
+              "name": "sourceName",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "4d2c4d75-7261-e82d-fa61-1e09e8687ac7",
+              "name": "leadType",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "6fe229d1-4706-b4cd-5677-80808d43eada",
+              "name": "followUpBusinessDays",
+              "type": "number",
+              "value": 1
+            },
+            {
+              "id": "3cb3ecd3-82ac-2176-3f78-9b817bbaf2a6",
+              "name": "followUpSummary",
+              "type": "string",
+              "value": "Reply to the website enquiry"
+            },
+            {
+              "id": "037f4f5e-39f3-a5b1-3e0d-1596775bcc65",
+              "name": "timeZone",
+              "type": "string",
+              "value": "UTC"
+            },
+            {
+              "id": "02ad738a-d9bb-69f4-d0e5-cc45e04efaef",
+              "name": "dmTheOwner",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "4382b8d1-ec59-3840-3692-ed9d97d92e80",
+              "name": "googleChatSpace",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "e00996e9-b007-d922-690d-b762b34a361b",
+              "name": "thankYouUrl",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "664ca39a-d400-4b56-0fc6-b5533e9ad65f",
+              "name": "honeypotField",
+              "type": "string",
+              "value": "fax_number"
+            },
+            {
+              "id": "09bb8e22-d894-054e-2e1d-b832703e1fef",
+              "name": "minSecondsToFill",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "b314983a-744b-3686-cad6-cdf6b3841e51",
+              "name": "maxLinksInMessage",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "c7d7dcd5-38d0-53dc-bac6-8feb12cb376a",
+              "name": "maxPerHourPerIp",
+              "type": "number",
+              "value": 10
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "535dd1e6-bcc5-3a4d-fec6-794df3778c23",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads one form post, whatever the form calls its fields; filters spam; picks the team\n// and owner from Settings; and says how to answer the form.\nconst input = $input.first().json;\nconst S = input; // Settings values sit next to the request\nconst headers = Object.fromEntries(Object.entries(input.headers || {})\n  .map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v[0] : v]));\nconst now = Date.now();\n\n// ---- 1. Collect every field, flattening nested payloads --------------------------\n// Handles flat JSON, form posts, Webflow's \"data\" object, Elementor's\n// fields[email][value], and arrays of {name|label, value} pairs.\nconst LEAF = new Set(['value', 'raw_value', 'answer', 'text', 'val']);\nconst norm = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');\n// Values inside these containers beat top-level form metadata (Webflow's form \"name\").\nconst CONTAINER = /^(data|fields|formfields|formdata|answers|submission|values|inputs|payload)$/;\nconst found = {}; // normalised key -> { key, value, depth }\nfunction put(key, value, depth) {\n  const parts = String(key).split(/[\\[\\].]+/).filter(Boolean);\n  let name = parts.pop() || '';\n  while (LEAF.has(name.toLowerCase()) && parts.length) name = parts.pop();\n  const k = norm(name);\n  if (!k || value === undefined || value === null) return;\n  const v = Array.isArray(value) ? value.filter((x) => x !== null && typeof x !== 'object').join(', ') : value;\n  if (typeof v === 'object') return;\n  const text = String(v).trim();\n  if (!text) return;\n  if (!found[k] || found[k].depth > depth) found[k] = { key: name, value: text, depth };\n}\nfunction walk(obj, path, depth, rank = 0) {\n  if (depth > 4 || !obj || typeof obj !== 'object') return;\n  if (Array.isArray(obj)) {\n    for (const it of obj) {\n      if (it && typeof it === 'object' && !Array.isArray(it)) {\n        const k = it.name ?? it.label ?? it.title ?? it.key;\n        const v = it.value ?? it.answer;\n        if (k !== undefined && (v === null || typeof v !== 'object' || Array.isArray(v))) { put(k, v, rank + depth); continue; }\n        walk(it, path, depth + 1, rank);\n      }\n    }\n    return;\n  }\n  for (const [k, v] of Object.entries(obj)) {\n    if (v && typeof v === 'object' && !(Array.isArray(v) && v.every((x) => x === null || typeof x !== 'object'))) walk(v, [...path, k], depth + 1, CONTAINER.test(norm(k)) ? rank - 10 : rank);\n    else put(LEAF.has(k.toLowerCase()) && path.length ? path[path.length - 1] : k, v, rank + depth);\n  }\n}\nwalk(input.body || {}, [], 0);\nwalk(input.query || {}, [], 0, 100); // query string values lose to body values\n\nconst ALIASES = {\n  email: ['email', 'emailaddress', 'youremail', 'workemail', 'businessemail', 'contactemail', 'mail', 'emailid', 'email1'],\n  name: ['name', 'fullname', 'yourname', 'contactname', 'namesurname'],\n  firstName: ['firstname', 'fname', 'givenname', 'first'],\n  lastName: ['lastname', 'lname', 'surname', 'familyname', 'last'],\n  company: ['company', 'companyname', 'organisation', 'organization', 'org', 'business', 'businessname', 'employer', 'account'],\n  phone: ['phone', 'phonenumber', 'tel', 'telephone', 'mobile', 'mobilenumber', 'mobilephone', 'whatsapp', 'cell', 'contactnumber'],\n  topic: ['topic', 'subject', 'interest', 'interestedin', 'service', 'services', 'enquirytype', 'inquirytype', 'reason', 'product', 'department', 'category', 'helpwith'],\n  message: ['message', 'yourmessage', 'comments', 'comment', 'details', 'description', 'enquiry', 'inquiry', 'body', 'text', 'notes', 'note', 'question', 'howcanwehelp', 'requirements', 'project'],\n  website: ['website', 'companywebsite', 'websiteurl'],\n  country: ['country', 'countryname', 'location'],\n  page: ['page', 'pageurl', 'sourceurl', 'formurl', 'landingpage', 'pagepath'],\n  consent: ['consent', 'gdpr', 'gdprconsent', 'privacy', 'agree', 'acceptterms', 'marketingconsent'],\n  startedAt: ['startedat', 'formstartedat', 'renderedat', 'loadedat', 'formts', 'ts'],\n  utmSource: ['utmsource'], utmMedium: ['utmmedium'], utmCampaign: ['utmcampaign'], utmTerm: ['utmterm'], utmContent: ['utmcontent'],\n};\nconst used = new Set();\nconst pick = (field) => {\n  for (const a of ALIASES[field]) if (found[a]) { used.add(a); return found[a].value; }\n  return '';\n};\nconst line = (s, max) => String(s || '').replace(/\\s+/g, ' ').trim().slice(0, max);\n\nconst e = {};\ne.email = line(pick('email'), 254).replace(/^mailto:/i, '').toLowerCase();\ne.name = line(pick('name') || [pick('firstName'), pick('lastName')].filter(Boolean).join(' '), 120);\ne.company = line(pick('company'), 160);\ne.phone = line(pick('phone'), 40);\ne.topic = line(pick('topic'), 120);\ne.website = line(pick('website'), 200);\ne.country = line(pick('country'), 80);\ne.page = line(pick('page') || headers.referer || '', 500);\ne.consent = line(pick('consent'), 40);\nconst rawMessage = String(pick('message') || '').replace(/\\r\\n?/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();\ne.message = rawMessage.slice(0, 5000) + (rawMessage.length > 5000 ? ' […]' : '');\nconst startedAt = pick('startedAt');\ne.utm = {};\nlet pageQuery = {};\n// n8n's Code sandbox has no URL class, so the page's query string is read by hand.\nfor (const part of (e.page.split('#')[0].split('?')[1] || '').split('&')) {\n  const [k, v = ''] = part.split('=');\n  try { if (k) pageQuery[decodeURIComponent(k).toLowerCase()] = decodeURIComponent(v.replace(/\\+/g, ' ')); } catch (err) { /* bad escape */ }\n}\nfor (const [k, f] of [['source', 'utmSource'], ['medium', 'utmMedium'], ['campaign', 'utmCampaign'], ['term', 'utmTerm'], ['content', 'utmContent']]) {\n  const v = line(pick(f) || pageQuery['utm_' + k] || '', 120);\n  if (v) e.utm[k] = v;\n}\n\n// Anything else the visitor filled in is kept, so nothing typed is lost.\nconst honeypotKey = norm(S.honeypotField || '');\nconst IGNORE = /captcha|turnstile|nonce|token|csrf|honeypot|formid|formname|submitid|wpcf7|^action$|^g-|^_/i;\ne.other = {};\nfor (const [k, f] of Object.entries(found)) {\n  if (used.has(k) || k === honeypotKey || IGNORE.test(f.key) || f.depth >= 100) continue;\n  if (/^[A-Za-z0-9+/=_.-]{120,}$/.test(f.value)) continue; // long tokens\n  if (Object.keys(e.other).length < 15) e.other[line(f.key, 60)] = line(f.value, 500);\n}\n\n// ---- 2. Spam, duplicates and missing fields --------------------------------------\nconst reasons = [];\nconst errors = [];\nif (honeypotKey && found[honeypotKey]) reasons.push('the hidden field was filled');\nif (startedAt) {\n  const n = Number(startedAt);\n  const t = Number.isFinite(n) ? (n < 1e11 ? n * 1000 : n) : Date.parse(startedAt);\n  // A visitor's clock can run ahead: only a time 0–N seconds ago counts as too fast.\n  const took = now - t;\n  if (Number.isFinite(t) && took >= 0 && took < Number(S.minSecondsToFill || 0) * 1000) reasons.push('the form was sent too fast');\n}\nconst links = (e.message.match(/https?:\\/\\/|www\\./gi) || []).length;\nif (S.maxLinksInMessage !== '' && S.maxLinksInMessage !== undefined && links > Number(S.maxLinksInMessage)) reasons.push(`${links} links in the message`);\n\nif (!e.email) errors.push('Please enter your email address.');\nelse if (!/^[^\\s@<>()\",;:]+@[^\\s@<>()\",;:]+\\.[a-z]{2,}$/i.test(e.email)) errors.push('Please check your email address.');\n\n// FNV-1a, so the remembered IP addresses and messages are hashes, not the values\nconst hash = (s) => { let h = 0x811c9dc5; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };\nconst memory = $getWorkflowStaticData('global');\nmemory.enquiries = (memory.enquiries || []).filter((x) => now - x.at < 60 * 60 * 1000).slice(-500);\nconst ip = String(headers['cf-connecting-ip'] || headers['x-real-ip'] || String(headers['x-forwarded-for'] || '').split(',')[0] || '').trim();\n// Only browser posts count towards the per-address limit: form tools that relay every\n// visitor from one server (Webflow, Tally, Elementor webhooks) send no Origin header.\nconst fromBrowser = !!(headers.origin || headers['sec-fetch-mode']);\n// IPv6 devices rotate their address inside one /64 network, so they are counted by it.\nconst v6net = (a) => {\n  const [h, t = ''] = a.split('::');\n  const head = h ? h.split(':') : [];\n  const tail = t ? t.split(':') : [];\n  return [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail].slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':') + '::/64';\n};\nconst ipNet = ip.includes('.') ? ip.slice(ip.lastIndexOf(':') + 1) : ip.includes(':') ? v6net(ip) : ip;\nconst ipKey = ipNet && fromBrowser ? hash('ip:' + ipNet) : '';\nconst sameKey = hash(e.email + '|' + e.message.slice(0, 2000));\nlet verdict = 'ok';\nif (errors.length) verdict = 'invalid';\nelse if (reasons.length) verdict = 'spam';\nelse if (memory.enquiries.some((x) => x.same === sameKey && now - x.at < 30 * 60 * 1000)) { verdict = 'duplicate'; reasons.push('the same message arrived in the last 30 minutes'); }\nelse if (ipKey && Number(S.maxPerHourPerIp) > 0 && memory.enquiries.filter((x) => x.ip === ipKey).length >= Number(S.maxPerHourPerIp)) { verdict = 'spam'; reasons.push('too many enquiries from one address this hour'); }\nif (verdict === 'ok') memory.enquiries.push({ at: now, ip: ipKey, same: sameKey });\n\n// ---- 3. Team and owner from Settings → routes ------------------------------------\n// \"keywords => Sales team => owner's Odoo login or email => tags\", entries split by ; or new\n// lines. Owner and tags are optional: a route without an owner goes to the team's leader.\n// Keywords match the start of a word (\"partner\" finds \"Partnership\") in the topic, or in\n// the message when the form has no topic.\nconst haystack = (e.topic || e.message).toLowerCase();\nlet route = { team: line(S.defaultTeam, 80), ownerLogin: '', tags: [], matched: '' };\nfor (const entry of String(S.routes || '').split(/;|\\n/)) {\n  const [kw, team, owner, tags] = entry.split('=>').map((x) => (x || '').trim());\n  if (!kw) continue;\n  const hit = kw.split(/[,|]/).map((x) => x.trim().toLowerCase()).filter(Boolean)\n    .find((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')).test(haystack));\n  if (hit) { route = { team: team || route.team, ownerLogin: (owner || '').toLowerCase(), tags: (tags || '').split(',').map((x) => x.trim()).filter(Boolean), matched: hit }; break; }\n}\n\n// ---- 4. Follow-up date: N business days (Mon–Fri) in the Settings time zone ------\nconst tz = S.timeZone || 'UTC';\nlet today;\ntry { today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now)); } catch (err) { today = new Date(now).toISOString().slice(0, 10); }\nconst d = new Date(today + 'T00:00:00Z');\nfor (let left = Math.max(0, Math.round(Number(S.followUpBusinessDays) || 0)); left > 0;) {\n  d.setUTCDate(d.getUTCDate() + 1);\n  if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) left--;\n}\nconst due = { date: d.toISOString().slice(0, 10), label: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) };\nlet received;\ntry { received = new Date(now).toLocaleString('en-GB', { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' }) + ' (' + tz + ')'; } catch (err) { received = new Date(now).toISOString(); }\n\n// ---- 5. What Odoo will hold ------------------------------------------------------\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst facts = [];\nif (e.topic) facts.push(['Topic', esc(e.topic)]);\nif (e.country) facts.push(['Country', esc(e.country)]);\nif (e.page) facts.push(['Sent from', /^https?:\\/\\//i.test(e.page) ? `<a href=\"${esc(e.page)}\">${esc(e.page)}</a>` : esc(e.page)]);\nif (Object.keys(e.utm).length) facts.push(['Campaign', esc(Object.entries(e.utm).map(([k, v]) => `${k}: ${v}`).join(' · '))]);\nif (e.consent) facts.push(['Consent', esc(e.consent)]);\nfor (const [k, v] of Object.entries(e.other)) facts.push([esc(k), esc(v)]);\nfacts.push(['Received', esc(received)]);\nconst descriptionHtml = (e.message ? `<p>${esc(e.message).replace(/\\n/g, '<br>')}</p>` : '')\n  + '<ul>' + facts.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('') + '</ul>';\nconst leadName = line(`${e.company || e.name || e.email} · ${e.topic || 'Website enquiry'}`, 120);\n\n// ---- 6. How to answer the form ----------------------------------------------------\nconst type = String(headers['content-type'] || '');\n// A plain HTML form is a page navigation. fetch() posts of FormData send sec-fetch-mode\n// \"cors\" and want JSON back; tools that send no sec-fetch-mode are judged by Accept.\nconst mode = String(headers['sec-fetch-mode'] || '');\nconst htmlForm = /x-www-form-urlencoded|multipart\\/form-data/i.test(type)\n  && (mode ? mode === 'navigate' : /text\\/html/i.test(String(headers.accept || '')));\nconst page = (title, text) => `<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>${title}</title></head>`\n  + `<body style=\"font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:12vh auto;padding:0 20px;color:#1f2328\"><h1 style=\"font-size:22px\">${title}</h1><p style=\"font-size:16px;line-height:24px\">${text}</p></body></html>`;\nlet response;\nif (verdict === 'invalid') {\n  response = htmlForm\n    ? { mode: 'page', status: 400, contentType: 'text/html; charset=utf-8', body: page('Please check the form', errors.map(esc).join(' ') + ' <a href=\"javascript:history.back()\">Go back</a>') }\n    : { mode: 'page', status: 400, contentType: 'application/json', body: JSON.stringify({ ok: false, errors }) };\n} else if (htmlForm && /^https?:\\/\\//i.test(S.thankYouUrl || '')) {\n  response = { mode: 'redirect', location: S.thankYouUrl };\n} else {\n  // Spam and repeats get the same answer as a real enquiry, so bots learn nothing.\n  response = htmlForm\n    ? { mode: 'page', status: 200, contentType: 'text/html; charset=utf-8', body: page('Thank you', 'Your message has arrived. We will reply soon.') }\n    : { mode: 'page', status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) };\n}\n\n// Tags come only from Settings and the matched route, never from what the visitor typed.\nconst configuredTags = [...String(S.tags || '').split(','), ...route.tags].map((x) => x.trim()).filter(Boolean);\nconst tagNames = [...new Set(configuredTags)];\nreturn [{ json: {\n  verdict, reasons, errors, response, enquiry: e, route, due, leadName, descriptionHtml, received,\n  lookup: { teams: [route.team, S.defaultTeam].filter(Boolean).map((x) => String(x).replace(/,/g, ' ').trim()).join(','), tags: tagNames.join(',') || '-' },\n  cfg: {\n    odooUrl: String(S.odooUrl || '').replace(/\\/+$/, ''), sourceName: line(S.sourceName, 80) || '-', leadType: ['lead', 'opportunity'].includes(S.leadType) ? S.leadType : '',\n    followUpSummary: line(S.followUpSummary, 120) || 'Reply to the website enquiry', dmTheOwner: S.dmTheOwner !== false && S.dmTheOwner !== 'false',\n    googleChatSpace: line(S.googleChatSpace, 80), defaultOwnerLogin: line(S.defaultOwnerLogin, 254).toLowerCase(), configuredTags: tagNames,\n  },\n} }];\n"
+      },
+      "id": "005a46a8-a508-ce47-8132-1b7ce0fba7eb",
+      "name": "Read the enquiry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e1119a0b-886e-711b-1fbd-0468f8d2c9ee",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.response.mode }}",
+              "rightValue": "redirect"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b3d3dd08-b5af-cf06-2dc8-65c34b3f8232",
+      "name": "Thank-you page?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 303,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Location",
+                "value": "={{ $('Read the enquiry').first().json.response.location }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ead7d6e7-74dd-5007-d784-a86d3f1e8942",
+      "name": "Send them to the thank-you page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Read the enquiry').first().json.response.body }}",
+        "options": {
+          "responseCode": "={{ $('Read the enquiry').first().json.response.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $('Read the enquiry').first().json.response.contentType }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7a2f39fc-d615-6b47-41b3-99c79ee85822",
+      "name": "Answer the form",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "57c7c748-959e-f33d-2a84-96adf1bad394",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $('Read the enquiry').first().json.verdict }}",
+              "rightValue": "ok"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6f2482a-f64e-48a4-102d-dce5ff73842e",
+      "name": "Real enquiry?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "res.users"
+        },
+        "returnAll": true,
+        "options": {
+          "fieldsList": "id,name,login,email"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "share",
+              "operator": "equal",
+              "value": "={{ false }}"
+            }
+          ]
+        }
+      },
+      "id": "b2c68485-70ab-345e-d100-35f9ae5f49c8",
+      "name": "Find the users in Odoo",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crm.team"
+        },
+        "returnAll": false,
+        "limit": 10,
+        "options": {
+          "fieldsList": "id,name,user_id"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "in",
+              "value": "={{ $('Read the enquiry').first().json.lookup.teams }}"
+            }
+          ]
+        }
+      },
+      "id": "1b14aa35-4a1c-7882-4580-30ac54735702",
+      "name": "Find the sales team",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "res.partner"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {
+          "fieldsList": "id,name,commercial_company_name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "email_normalized",
+              "operator": "equal",
+              "value": "={{ $('Read the enquiry').first().json.enquiry.email }}"
+            }
+          ]
+        }
+      },
+      "id": "8fb31c5d-144c-0b6b-857b-4b10f1623326",
+      "name": "Find the contact",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crm.lead"
+        },
+        "returnAll": false,
+        "limit": 10,
+        "options": {
+          "fieldsList": "id,name,user_id,team_id,stage_id,probability,active,type"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "email_normalized",
+              "operator": "equal",
+              "value": "={{ $('Read the enquiry').first().json.enquiry.email }}"
+            }
+          ]
+        }
+      },
+      "id": "3d4904e9-eaf2-1c36-99ee-5617fbf17af2",
+      "name": "Find their open leads",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crm.tag"
+        },
+        "returnAll": false,
+        "limit": 50,
+        "options": {
+          "fieldsList": "id,name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "in",
+              "value": "={{ $('Read the enquiry').first().json.lookup.tags }}"
+            }
+          ]
+        }
+      },
+      "id": "f33440bc-3306-6e27-cc5b-2c4fc151b6fc",
+      "name": "Find the tags",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "utm.source"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {
+          "fieldsList": "id,name"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "name",
+              "operator": "equal",
+              "value": "={{ $('Read the enquiry').first().json.cfg.sourceName }}"
+            }
+          ]
+        }
+      },
+      "id": "fae01286-8510-7417-6b58-dabdbad77216",
+      "name": "Find the source",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "getAll",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ir.model.data"
+        },
+        "returnAll": false,
+        "limit": 5,
+        "options": {
+          "fieldsList": "name,model,res_id"
+        },
+        "filters": {
+          "filter": [
+            {
+              "fieldName": "module",
+              "operator": "equal",
+              "value": "mail"
+            },
+            {
+              "fieldName": "name",
+              "operator": "in",
+              "value": "mail_activity_data_todo,mt_note"
+            }
+          ]
+        }
+      },
+      "id": "b4b0d603-2972-11c6-3942-6ff418f7bede",
+      "name": "Find Odoo's to-do and note types",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        300
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the Odoo lookups into one plan: a new lead, a note on their open lead, or (when\n// Odoo can't be reached) a Chat message so the enquiry isn't lost.\nconst r = $('Read the enquiry').first().json;\nconst e = r.enquiry;\nconst rows = (node) => $(node).all().map((i) => i.json);\nconst look = {\n  users: rows('Find the users in Odoo'),\n  teams: rows('Find the sales team'),\n  contact: rows('Find the contact'),\n  leads: rows('Find their open leads'),\n  tags: rows('Find the tags'),\n  source: rows('Find the source'),\n  types: rows(\"Find Odoo's to-do and note types\"),\n};\nconst failed = Object.entries(look).filter(([, list]) => list.some((x) => x && x.error));\nconst ok = (k) => look[k].filter((x) => x && x.id);\nconst warnings = failed.map(([k, list]) => `${k} lookup failed: ${String(list.find((x) => x.error).error).slice(0, 160)}`);\n\nif (failed.length === Object.keys(look).length) {\n  return [{ json: { mode: 'notSaved', odooError: String(failed[0][1].find((x) => x.error).error).slice(0, 300), warnings } }];\n}\n\nconst clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && v !== null));\nconst html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst lower = (s) => String(s || '').toLowerCase();\nconst users = ok('users');\nconst userById = (id) => users.find((u) => u.id === id);\nconst asOwner = (u) => (u ? { id: u.id, name: u.name, email: lower(u.email || (String(u.login).includes('@') ? u.login : '')) } : null);\n\n// Team: the routed one, else the default one.\nconst teams = ok('teams');\nconst team = teams.find((t) => lower(t.name) === lower(r.route.team)) || teams[0] || null;\nif (r.route.team && !teams.some((t) => lower(t.name) === lower(r.route.team))) warnings.push(`no sales team named \"${r.route.team}\"`);\n\n// Owner, matched by Odoo login or email. A routed enquiry: the route's owner, else the\n// routed team's leader, else the default owner. Otherwise: the default owner, else the\n// team's leader. Nobody found: Odoo's default, the user the Odoo credential belongs to.\nconst userByLogin = (login) => (login ? users.find((u) => lower(u.login) === login || lower(u.email) === login) || null : null);\nconst routedOwner = userByLogin(r.route.ownerLogin);\nconst defaultOwner = userByLogin(r.cfg.defaultOwnerLogin);\nif (r.route.ownerLogin && !routedOwner) warnings.push(`no Odoo user with login or email \"${r.route.ownerLogin}\"`);\nif (r.cfg.defaultOwnerLogin && !defaultOwner) warnings.push(`no Odoo user with login or email \"${r.cfg.defaultOwnerLogin}\"`);\nconst leader = team && Array.isArray(team.user_id) ? userById(team.user_id[0]) : null;\nconst owner = asOwner(r.route.matched ? routedOwner || leader || defaultOwner : defaultOwner || leader);\n\n// An open lead from the same email: not won (probability 100) and not lost (archived).\nconst open = ok('leads').find((l) => l.active !== false && Number(l.probability || 0) < 100) || null;\n// A contact with the same email is named, not linked: form emails aren't verified, and a\n// linked lead copies its phone onto the contact.\nconst contact = ok('contact')[0] || null;\nconst contactNote = contact ? `<p><b>Same email as the Odoo contact ${html(contact.name)}.</b> Website forms don't verify emails, so link it when you qualify the lead.</p>` : '';\n\nconst tagRows = ok('tags');\nconst tagIds = tagRows.map((t) => t.id);\nconst missingTags = r.cfg.configuredTags.filter((n) => !tagRows.some((t) => lower(t.name) === lower(n)));\nif (missingTags.length) warnings.push(`tags not found in Odoo: ${missingTags.join(', ')}`);\nconst sourceId = (ok('source')[0] || {}).id;\nif (r.cfg.sourceName !== '-' && !sourceId) warnings.push(`no UTM source named \"${r.cfg.sourceName}\"`);\nconst typeRow = (xmlName) => look.types.find((x) => x && x.name === xmlName && x.res_id);\nconst todoTypeId = (typeRow('mail_activity_data_todo') || {}).res_id;\nconst noteSubtypeId = (typeRow('mt_note') || {}).res_id;\nif (!todoTypeId) warnings.push('the To-Do activity type was not found, so no follow-up can be scheduled');\n\n\nif (open) {\n  const openOwner = Array.isArray(open.user_id) ? (asOwner(userById(open.user_id[0])) || { id: open.user_id[0], name: open.user_id[1], email: '' }) : owner;\n  return [{ json: {\n    mode: 'repeat', warnings, leadId: open.id, owner: openOwner, team: team && { id: team.id, name: team.name },\n    openLead: { id: open.id, name: open.name, stage: Array.isArray(open.stage_id) ? open.stage_id[1] : '' },\n    note: clean({\n      model: 'crm.lead', res_id: open.id, message_type: 'comment', subtype_id: noteSubtypeId,\n      body: `<p><b>New message from the website form</b> · ${html(r.received)} · the sender's email isn't verified</p>${r.descriptionHtml}`,\n    }),\n    todo: clean({\n      activity_type_id: todoTypeId, user_id: openOwner && openOwner.id, date_deadline: r.due.date,\n      summary: 'Reply to the repeat enquiry', note: `<p>${html(e.name || e.email)} wrote again about ${html(e.topic || 'their enquiry')}. The new message is in the chatter.</p>`,\n    }),\n  } }];\n}\n\nreturn [{ json: {\n  mode: 'new', warnings, owner, team: team && { id: team.id, name: team.name }, contact: contact && { id: contact.id, name: contact.name },\n  lead: clean({\n    name: r.leadName,\n    type: r.cfg.leadType,\n    contact_name: e.name,\n    partner_name: e.company,\n    email_from: e.email,\n    phone: e.phone,\n    website: e.website,\n    description: r.descriptionHtml + contactNote,\n    team_id: team ? team.id : undefined,\n    user_id: owner ? owner.id : undefined,\n    source_id: sourceId,\n    tag_ids: tagIds.length ? [[6, 0, tagIds]] : undefined,\n  }),\n  todo: clean({\n    activity_type_id: todoTypeId, user_id: owner ? owner.id : undefined, date_deadline: r.due.date,\n    summary: r.cfg.followUpSummary, note: `<p>${html(e.name || e.email)} asked about ${html(e.topic || 'something')} on the website form.</p>`,\n  }),\n} }];\n"
+      },
+      "id": "0d6b4494-b1fb-b7d1-ceb9-b12b91856097",
+      "name": "Plan the lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "4e85f0e2-f736-9e28-781a-3eb4a34c0292",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mode }}",
+                    "rightValue": "new"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "New lead"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2d2f4539-852f-0a88-b7f3-c666e0861bb7",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mode }}",
+                    "rightValue": "repeat"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Repeat"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "655e1cfe-b376-2c7e-ac34-b4afe103130e",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.mode }}",
+                    "rightValue": "notSaved"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Not saved"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e2e32797-e0bc-2cd3-8b83-dbeead105646",
+      "name": "New, repeat or not saved?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify($json.lead) }}",
+        "options": {}
+      },
+      "id": "bf577568-1e1c-26c3-21fe-126477b4babd",
+      "name": "Lead record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3540,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crm.lead"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "7744b723-d2c6-3f56-c9ea-43885598a6a9",
+      "name": "Create the lead",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        3760,
+        120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "718b41cd-7463-f91b-a415-275e51861c29",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c3d0a308-a451-65b6-7b05-58352abed8a5",
+      "name": "Lead saved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3980,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify($json.note) }}",
+        "options": {}
+      },
+      "id": "0e1fbee2-7ddc-c367-d5dc-134b0e416663",
+      "name": "Note record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3540,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "custom",
+        "operation": "create",
+        "customResource": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mail.message"
+        },
+        "fieldsToSend": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "1ea1d9c6-cbf7-2078-d678-736b38c267ec",
+      "name": "Add the enquiry to their open lead",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        3760,
+        340
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ ...$('Plan the lead').first().json.todo, res_id: $('Create the lead').isExecuted ? $('Create the lead').first().json.id : $('Plan the lead').first().json.leadId }) }}",
+        "options": {}
+      },
+      "id": "db12e074-c260-26dd-2d3e-20032706e5f3",
+      "name": "To-do record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "odooApiKeyApi",
+        "resource": "activity",
+        "operation": "create",
+        "res_model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "crm.lead"
+        },
+        "res_id": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.res_id }}"
+        },
+        "activity_type_id": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.activity_type_id }}"
+        },
+        "additionalFields": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "60317376-eaa5-0321-dd5b-d93741d15803",
+      "name": "Schedule the follow-up",
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 2,
+      "position": [
+        4420,
+        240
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Writes the two Google Chat messages: a detailed direct message for the lead's owner,\n// and a short post for the team space that tags the owner and holds no contact details.\n// Google Chat text formatting: *bold* and <url|link text>. (\"> \" quotes show as plain text\n// when posted through the API, so the message gets a drawn quote bar instead.)\nconst r = $('Read the enquiry').first().json;\nconst p = $('Plan the lead').first().json;\nconst e = r.enquiry;\nconst ran = (node) => ($(node).isExecuted ? $(node).first().json : null);\nconst created = ran('Create the lead');\nconst noted = ran('Add the enquiry to their open lead');\nconst todo = ran('Schedule the follow-up');\n\nlet mode = p.mode;\nlet odooError = p.odooError || '';\nif (mode === 'new' && !(created && created.id)) { mode = 'notSaved'; odooError = (created && created.error) || 'Odoo returned no lead id'; }\nconst leadId = mode === 'new' ? created.id : mode === 'repeat' ? p.leadId : null;\nconst link = leadId && r.cfg.odooUrl ? `${r.cfg.odooUrl}/mail/view?model=crm.lead&res_id=${leadId}` : '';\nconst todoOk = !!(todo && todo.id);\n\n// Text from the visitor can't add links, mentions or formatting. Google Chat makes any web\n// address clickable, even \"phish.example\", so addresses stay readable but not clickable:\n// the dot becomes a one-dot leader (․) and \"://\" loses its slashes' meaning.\nconst noLinks = (s) => s.replace(/:\\/\\//g, ':\\u2044\\u2044').replace(/([a-z0-9-])\\.(?=[a-z0-9-]{2,})/gi, '$1\\u2024');\nconst safe = (s, max = 200) => noLinks(String(s || '').replace(/[<>*`~]/g, '').replace(/[ \\t]+/g, ' ').trim().slice(0, max));\nconst one = (s, max) => safe(s, max).replace(/\\s+/g, ' ');\nconst who = one(e.name, 120);\nconst org = one(e.company, 120);\nconst email = String(e.email || '').replace(/[<>*`~\\s]/g, '').slice(0, 254); // validated; a mailto link is fine\nconst topic = one(e.topic, 120);\nconst title = org || who || email;\n// The team space never shows a person's name or email: the company, else the domain of\n// a business email, else \"A website visitor\".\nconst FREE_MAIL = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|yandex|zoho|zohomail|qq|163|126|rediffmail|web|t-online|orange|free|libero|seznam|wp)\\./;\nconst domain = (email.split('@')[1] || '').toLowerCase();\n// \"sales@acme-logistics.co.uk\" → \"Acme Logistics\": the name, without a clickable address.\nconst domainName = (d) => {\n  const labels = d.split('.').filter(Boolean);\n  labels.pop();\n  if (labels.length > 1 && /^(co|com|org|net|ac|gov|edu|ltd|plc)$/.test(labels[labels.length - 1])) labels.pop();\n  return (labels.pop() || '').split(/[-_]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');\n};\nconst spaceTitle = org || (domain && !FREE_MAIL.test(domain) && domainName(domain) ? `Someone at ${domainName(domain)}` : 'A website visitor');\nconst msgLines = safe(e.message, 600).split('\\n').map((l) => l.trim()).filter(Boolean).slice(0, 8);\nconst quote = msgLines.length ? msgLines.map((l) => `│ ${l}`).join('\\n') + (e.message.length > 600 || safe(e.message, 5000).split('\\n').filter(Boolean).length > 8 ? ' …' : '') : '';\n\nconst owner = p.owner || null;\nconst fallbackEmail = /@/.test(r.route.ownerLogin) ? r.route.ownerLogin : /@/.test(r.cfg.defaultOwnerLogin) ? r.cfg.defaultOwnerLogin : '';\nconst ownerEmail = (owner && owner.email) || (mode === 'notSaved' ? fallbackEmail : '');\nconst ownerName = one((owner && owner.name) || ownerEmail || 'the lead owner', 80);\n\nconst contactLines = [\n  org && who ? `👤 ${who}` : '',\n  email ? `✉️ ${email}` : '',\n  e.phone ? `📞 ${one(e.phone, 40)}` : '',\n];\nconst reply = todoOk\n  ? `✅ Reply by *${r.due.label}* (the To-Do is in Odoo)`\n  : `⚠️ No To-Do was added in Odoo${todo && todo.error ? ` (${one(todo.error, 140)})` : ''}, so set a reminder by hand`;\nconst open = link ? `👉 <${link}|Open the lead in Odoo>` : '';\nconst block = (...parts) => parts.map((part) => (Array.isArray(part) ? part.filter(Boolean).join('\\n') : part)).filter(Boolean).join('\\n\\n');\n\nlet dmText;\nlet spaceText;\nif (mode === 'new') {\n  dmText = block(\n    ['🆕 *New website lead for you*', `*${title}* ${topic ? `is asking about *${topic}*` : 'sent an enquiry'}`],\n    [...contactLines, p.contact ? `🗂️ Same email as the Odoo contact ${one(p.contact.name, 120)} (link it when you qualify)` : '', p.team ? `👥 Team: ${one(p.team.name, 80)}` : ''],\n    quote,\n    [reply, open],\n  );\n  spaceText = ['🆕 *New website lead* for %%OWNER%%', `*${spaceTitle}* · ${topic || 'General enquiry'} · reply by ${r.due.label}`,\n    link ? `👉 <${link}|Open in Odoo>` : ''].filter(Boolean).join('\\n');\n} else if (mode === 'repeat') {\n  const stage = p.openLead.stage ? ` (${one(p.openLead.stage, 60)})` : '';\n  dmText = block(\n    [`🔁 *${who || email} wrote again*`, `It's on your open lead *${one(p.openLead.name, 120)}*${stage}`],\n    contactLines.slice(1),\n    quote,\n    [noted && noted.id ? '' : '⚠️ The new message could not be added to the lead in Odoo', reply, open],\n  );\n  spaceText = ['🔁 *Repeat enquiry* for %%OWNER%%', `*${spaceTitle}* · ${topic || 'General enquiry'} · added to their open lead`,\n    link ? `👉 <${link}|Open in Odoo>` : ''].filter(Boolean).join('\\n');\n} else {\n  dmText = block(\n    ['⚠️ *A website enquiry didn’t reach Odoo*', 'The visitor was told it arrived, so please add it by hand.', `Odoo said: ${one(odooError, 240)}`],\n    [`*${title}*${topic ? ` · ${topic}` : ''}`, ...contactLines],\n    quote,\n  );\n  spaceText = ['⚠️ *A website enquiry didn’t reach Odoo*',\n    `%%OWNER%%, ${r.cfg.dmTheOwner && ownerEmail ? 'the details are in your direct messages.' : `the details are in n8n execution ${$execution.id}.`}`].join('\\n');\n}\n// Odoo is down and nobody can be told in Chat: fail the run, so it shows as an error in\n// n8n (and reaches your error workflow) instead of vanishing.\nif (mode === 'notSaved' && !(r.cfg.dmTheOwner && ownerEmail) && !String(r.cfg.googleChatSpace || '').startsWith('spaces/')) {\n  throw new Error(`The enquiry from ${email} was not saved in Odoo (${one(odooError, 200)}), and Settings has no owner email or Chat space to tell. Its details are in this run's \"Read the enquiry\" output.`);\n}\nif (p.warnings && p.warnings.length && mode !== 'notSaved') dmText += `\\n\\n⚙️ Worth a look in Settings or Odoo: ${one(p.warnings.join('; '), 400)}`;\n\nreturn [{ json: {\n  mode, leadId, link, ownerName,\n  dmTo: r.cfg.dmTheOwner ? ownerEmail : '',\n  dmText,\n  space: r.cfg.googleChatSpace,\n  mentionEmail: ownerEmail,\n  spaceText,\n} }];\n"
+      },
+      "id": "ec4115b3-3809-baf6-cd25-c02c5a54526f",
+      "name": "Write the Chat messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "01492a19-8c1f-313b-bd3f-df90fa085cc0",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ !!$json.dmTo }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b36ae55b-e31e-73d1-1ced-0058ded1ede8",
+      "name": "DM the owner?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chat.googleapis.com/v1/spaces:setup",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleChatOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ space: { spaceType: 'DIRECT_MESSAGE' }, memberships: [{ member: { name: 'users/' + $json.dmTo, type: 'HUMAN' } }] }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a820d0ec-ef47-c03e-a537-37c0107de732",
+      "name": "Open a chat with the owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5080,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "create",
+        "spaceId": "={{ $json.name }}",
+        "jsonParameters": false,
+        "messageUi": {
+          "text": "={{ $('Write the Chat messages').first().json.dmText }}"
+        },
+        "additionalFields": {}
+      },
+      "id": "a1168ce8-9555-fd64-6db9-d679faed1501",
+      "name": "Send the owner a DM",
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        5300,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "df1e88e0-e141-36c6-3bb0-8aabd7f1480f",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ String($('Write the Chat messages').first().json.space || '').startsWith('spaces/') }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9872b994-a517-9aa3-7ea7-65bcbbf6f5bb",
+      "name": "Post in the team space?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "member",
+        "operation": "get",
+        "memberId": "={{ $('Write the Chat messages').first().json.space + '/members/' + ($('Write the Chat messages').first().json.mentionEmail || 'none') }}"
+      },
+      "id": "22e1b389-8828-41b6-9e95-a357524a77c1",
+      "name": "Find the owner in the space",
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        5740,
+        240
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "create",
+        "spaceId": "={{ $('Write the Chat messages').first().json.space }}",
+        "jsonParameters": false,
+        "messageUi": {
+          "text": "={{ $('Write the Chat messages').first().json.spaceText.replace('%%OWNER%%', $json.member && $json.member.name ? '<' + $json.member.name + '>' : '*' + $('Write the Chat messages').first().json.ownerName + '*') }}"
+        },
+        "additionalFields": {}
+      },
+      "id": "7bf2d8ad-3700-e805-c3da-6663324ba4cb",
+      "name": "Post in the team space",
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        5960,
+        240
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Website form posts": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try it with a sample enquiry": {
+      "main": [
+        [
+          {
+            "node": "Sample enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample enquiry": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read the enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the enquiry": {
+      "main": [
+        [
+          {
+            "node": "Thank-you page?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thank-you page?": {
+      "main": [
+        [
+          {
+            "node": "Send them to the thank-you page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send them to the thank-you page": {
+      "main": [
+        [
+          {
+            "node": "Real enquiry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer the form": {
+      "main": [
+        [
+          {
+            "node": "Real enquiry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Real enquiry?": {
+      "main": [
+        [
+          {
+            "node": "Find the users in Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Find the users in Odoo": {
+      "main": [
+        [
+          {
+            "node": "Find the sales team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the sales team": {
+      "main": [
+        [
+          {
+            "node": "Find the contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the contact": {
+      "main": [
+        [
+          {
+            "node": "Find their open leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find their open leads": {
+      "main": [
+        [
+          {
+            "node": "Find the tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the tags": {
+      "main": [
+        [
+          {
+            "node": "Find the source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the source": {
+      "main": [
+        [
+          {
+            "node": "Find Odoo's to-do and note types",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Odoo's to-do and note types": {
+      "main": [
+        [
+          {
+            "node": "Plan the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan the lead": {
+      "main": [
+        [
+          {
+            "node": "New, repeat or not saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New, repeat or not saved?": {
+      "main": [
+        [
+          {
+            "node": "Lead record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Note record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the Chat messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead record": {
+      "main": [
+        [
+          {
+            "node": "Create the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the lead": {
+      "main": [
+        [
+          {
+            "node": "Lead saved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead saved?": {
+      "main": [
+        [
+          {
+            "node": "To-do record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write the Chat messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Note record": {
+      "main": [
+        [
+          {
+            "node": "Add the enquiry to their open lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add the enquiry to their open lead": {
+      "main": [
+        [
+          {
+            "node": "To-do record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "To-do record": {
+      "main": [
+        [
+          {
+            "node": "Schedule the follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule the follow-up": {
+      "main": [
+        [
+          {
+            "node": "Write the Chat messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the Chat messages": {
+      "main": [
+        [
+          {
+            "node": "DM the owner?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DM the owner?": {
+      "main": [
+        [
+          {
+            "node": "Open a chat with the owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post in the team space?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open a chat with the owner": {
+      "main": [
+        [
+          {
+            "node": "Send the owner a DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the owner a DM": {
+      "main": [
+        [
+          {
+            "node": "Post in the team space?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post in the team space?": {
+      "main": [
+        [
+          {
+            "node": "Find the owner in the space",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Find the owner in the space": {
+      "main": [
+        [
+          {
+            "node": "Post in the team space",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
