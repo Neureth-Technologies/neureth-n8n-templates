@@ -1,0 +1,12 @@
+{
+  "name": "Jane Doe",
+  "email": "jane.doe@example.com",
+  "company": "Example Ltd",
+  "phone": "+44 20 7946 0000",
+  "topic": "Pricing",
+  "message": "Hi, we would like a quote for automating our order intake.\nCould we talk next week?",
+  "page": "https://www.example.com/contact?utm_source=newsletter&utm_medium=email&utm_campaign=spring",
+  "consent": "yes",
+  "started_at": "1764920000000",
+  "fax_number": ""
+}
