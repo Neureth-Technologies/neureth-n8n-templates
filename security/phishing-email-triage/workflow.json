@@ -4,22 +4,22 @@
     {
       "parameters": {
         "content": "## Catch phishing in Gmail, and say exactly why\n\n### How it works\nFor anyone on Gmail who wants phishing caught without reading headers. Each new email gets a score out of 100, and every point comes with a plain reason.\n1. **Free checks:** SPF, DKIM and DMARC, Reply-To tricks, look-alike domains, disguised links, risky attachments, and display names that copy your colleagues.\n2. **Paid checks, only when needed:** links go to VirusTotal; Claude rates the wording and can add up to 40 points, never remove any.\n3. **Likely phishing (60+):** the reader gets a formatted warning with a button to the exact email. Your security mailbox, and Google Chat if set, get one alert per campaign. Impersonation, payment or gift-card requests, 3+ recipients or 90+ are escalations.\n4. **Second look (30–59):** one summary email at 6 pm. **Clean:** nothing.\n\nMail the inbox sends itself is skipped, so alerts never loop. Mail already in Spam is not scanned.\n\n### Setup\n1. Connect Gmail in the trigger (keep **Simplify** off). To protect another inbox, copy the trigger, connect that Gmail and link it to **Read sender, links and attachments**.\n2. Connect Anthropic and VirusTotal. VirusTotal's free key is for personal use; for business mail use a premium key, or set `maxLinksToCheck` to 0 and deactivate **Look up link on VirusTotal**.\n3. In **Settings**, set your domains, the security mailbox and the names people may impersonate. Leave `googleChatWebhookUrl` empty to skip Chat.\n4. Send yourself a test, then publish; campaign memory and the summary need published runs. Tested on n8n 2.44.6.\n\n### Customization\nThresholds are in **Settings**, points in **Check sender, links and attachments**.\n\n**Need it on every mailbox in your organisation?** Neureth Consultancy sets it up in your own n8n and Google Workspace, after a free automation audit (the build is quoted): [www.neureth.com/audit](https://www.neureth.com/audit)",
-        "width": 660,
-        "height": 1320
+        "width": 596,
+        "height": 800
       },
       "id": "2f84105b-fce2-58f7-4772-3a573df88e18",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -760,
-        120
+        -768,
+        -224
       ]
     },
     {
       "parameters": {
         "content": "## Read each new email\nOne Gmail trigger per protected inbox, with Simplify off. Pulls out the sender, who received it, the authentication results, links and attachments. **Settings** holds every value to change.",
-        "width": 820,
+        "width": 940,
         "height": 400,
         "color": 7
       },
@@ -28,14 +28,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        120
+        -80,
+        -240
       ]
     },
     {
       "parameters": {
         "content": "## Free checks first\nScores the sender, links and attachments. A verified sender with no warning signs and no outside links skips the paid checks, and so does mail the inbox sent itself.",
-        "width": 480,
+        "width": 440,
         "height": 400,
         "color": 7
       },
@@ -44,15 +44,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        120
+        896,
+        -240
       ]
     },
     {
       "parameters": {
         "content": "## Paid checks, only when needed\nVirusTotal looks up to `maxLinksToCheck` links, 16 seconds apart for the free key, and reuses answers for 24 hours. Claude rates the wording; if it fails, the other checks still score.",
-        "width": 1180,
-        "height": 620,
+        "width": 1340,
+        "height": 800,
         "color": 7
       },
       "id": "596f9756-5a77-9eb7-a4c0-ae64d466ee85",
@@ -60,14 +60,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1300,
-        -60
+        1392,
+        -768
       ]
     },
     {
       "parameters": {
-        "content": "## Decide\nAdds up the points, picks a verdict and groups copies of the same email into one campaign. Only likely phishing goes on; the rest returns quietly.",
-        "width": 640,
+        "content": "## Decide\nAdds up the points, picks a verdict and groups copies of the same email into one campaign. Only likely phishing goes on to the warnings.",
+        "width": 680,
         "height": 400,
         "color": 7
       },
@@ -76,15 +76,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2440,
-        120
+        2768,
+        -224
       ]
     },
     {
       "parameters": {
         "content": "## Warn and alert\nSends a formatted warning to each new person who received it, then alerts the security mailbox (and Google Chat, if set) once per campaign, and again only if it becomes an escalation.",
-        "width": 1400,
-        "height": 500,
+        "width": 1320,
+        "height": 640,
         "color": 7
       },
       "id": "9986e61c-0c8d-9529-d49a-97b193d0d481",
@@ -92,15 +92,31 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3100,
-        -140
+        3488,
+        -592
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Next email\nEvery path ends here, so the loop moves on to the next email.",
+        "width": 300,
+        "height": 400,
+        "color": 7
+      },
+      "id": "268c2085-6f2b-498d-2448-7196f13bd86a",
+      "name": "Note: next",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4976,
+        176
       ]
     },
     {
       "parameters": {
         "content": "## Evening summary\nOne email at 6 pm with the day's campaigns and every second-look email. A quiet day sends nothing.",
-        "width": 700,
-        "height": 300,
+        "width": 940,
+        "height": 380,
         "color": 7
       },
       "id": "04883f91-9a48-33ee-fade-7b731886e396",
@@ -108,8 +124,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        780
+        -80,
+        240
       ]
     },
     {
@@ -134,7 +150,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        300
+        0
       ]
     },
     {
@@ -147,8 +163,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        300
+        224,
+        0
       ]
     },
     {
@@ -243,8 +259,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        440,
-        300
+        448,
+        0
       ]
     },
     {
@@ -256,8 +272,8 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        660,
-        300
+        656,
+        0
       ]
     },
     {
@@ -270,8 +286,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        900,
-        316
+        960,
+        0
       ]
     },
     {
@@ -303,8 +319,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1120,
-        316
+        1184,
+        0
       ]
     },
     {
@@ -336,8 +352,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1340,
-        200
+        1456,
+        -336
       ]
     },
     {
@@ -350,8 +366,8 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        1560,
-        80
+        1680,
+        -528
       ]
     },
     {
@@ -378,8 +394,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1780,
-        80
+        1904,
+        -528
       ]
     },
     {
@@ -391,8 +407,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2000,
-        200
+        2112,
+        -336
       ]
     },
     {
@@ -406,8 +422,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        2220,
-        200
+        2336,
+        -336
       ],
       "retryOnFail": true,
       "waitBetweenTries": 5000,
@@ -428,8 +444,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
       "typeVersion": 1.3,
       "position": [
-        2200,
-        420
+        2304,
+        -128
       ]
     },
     {
@@ -442,8 +458,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        2380,
-        420
+        2496,
+        -128
       ]
     },
     {
@@ -455,8 +471,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2480,
-        316
+        2816,
+        16
       ]
     },
     {
@@ -468,8 +484,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2700,
-        316
+        3040,
+        16
       ]
     },
     {
@@ -501,8 +517,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2920,
-        316
+        3264,
+        16
       ]
     },
     {
@@ -534,8 +550,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3160,
-        200
+        3552,
+        -160
       ]
     },
     {
@@ -555,8 +571,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        3400,
-        80
+        3760,
+        -352
       ]
     },
     {
@@ -588,8 +604,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3640,
-        200
+        3984,
+        -160
       ]
     },
     {
@@ -608,8 +624,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        3880,
-        80
+        4208,
+        -352
       ]
     },
     {
@@ -641,8 +657,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        4100,
-        80
+        4432,
+        -160
       ]
     },
     {
@@ -659,8 +675,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4320,
-        0
+        4640,
+        -352
       ],
       "onError": "continueRegularOutput"
     },
@@ -680,7 +696,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        900
+        432
       ]
     },
     {
@@ -692,8 +708,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
-        900
+        224,
+        432
       ]
     },
     {
@@ -712,8 +728,19 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        440,
-        900
+        448,
+        432
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "80122286-7c71-826e-ced7-85f1e12cd4f9",
+      "name": "Next email",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5056,
+        352
       ]
     }
   ],
@@ -909,7 +936,7 @@
         ],
         [
           {
-            "node": "One email at a time",
+            "node": "Next email",
             "type": "main",
             "index": 0
           }
@@ -956,7 +983,7 @@
         ],
         [
           {
-            "node": "One email at a time",
+            "node": "Next email",
             "type": "main",
             "index": 0
           }
@@ -985,7 +1012,7 @@
         ],
         [
           {
-            "node": "One email at a time",
+            "node": "Next email",
             "type": "main",
             "index": 0
           }
@@ -993,6 +1020,17 @@
       ]
     },
     "Post to the security space": {
+      "main": [
+        [
+          {
+            "node": "Next email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next email": {
       "main": [
         [
           {
