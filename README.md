@@ -1,6 +1,6 @@
 # n8n workflow templates
 
-Workflow templates for [n8n](https://n8n.io), built and tested by Neureth Consultancy, a service of Neureth Technologies Private Limited. Each template here is also submitted to the n8n template library.
+Workflow templates for [n8n](https://n8n.io), built and tested by Neureth Consultancy, a service of Neureth Technologies Private Limited. Every template here is free to import today, and we're adding them to the n8n template library one at a time, as n8n reviews each one.
 
 ## What's here
 
