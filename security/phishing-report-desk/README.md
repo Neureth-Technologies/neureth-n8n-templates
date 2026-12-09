@@ -34,7 +34,7 @@ The workflow ships with 13 labelled test emails (8 phishing, 5 real-looking but 
 
 ## Setup
 
-1. Import the workflow and run **Run once to set up**. It creates two Data tables (`phishing_cases`, `phishing_test_emails`) and loads the 13 test emails. Then pick `phishing_test_emails` in **When running a test** and **Record the test result**.
+1. Import the workflow and run **Run once to set up**. It creates two Data tables (`phishing_cases`, `phishing_test_emails`) and loads the 13 test emails from [`test-emails.json`](test-emails.json) in this folder. Then pick `phishing_test_emails` in **When running a test** and **Record the test result**.
 2. Connect credentials:
    - **Gmail** for the mailbox that receives reports. Keep **Simplify** off in the trigger.
    - **Anthropic** for the investigator (Claude Sonnet 5.5 by default).
