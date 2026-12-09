@@ -2,7 +2,8 @@
 
 | Template | What it does |
 | --- | --- |
+| [AI phishing report desk: staff forward it, Claude investigates, your security lead decides](phishing-report-desk/) | Checks every email staff forward as suspicious, groups copies into one case, investigates new ones with a Claude agent (VirusTotal, urlscan.io, domain age), asks your security lead in one click when unsure, answers every reporter and sends a weekly report. Ships with 13 labelled test emails for n8n Evaluations. |
 | [Catch phishing in Gmail, and say exactly why](phishing-email-triage/) | Scores every new Gmail email for phishing with SPF, DKIM and DMARC checks, VirusTotal and Claude. Warns the reader with a clear email and alerts your security mailbox once per campaign. |
 | [Ask "Was this you?" in Google Chat before you escalate](was-this-you-check/) | Asks the person about a security alert in a Google Chat direct message, sends three reminder strikes in its thread, then marks the message resolved or escalated and emails the security team when needed. |
 
-Both are free to import from this repo. We're adding our templates to the n8n template library one at a time, as n8n reviews each one.
+All are free to import from this repo. We're adding our templates to the n8n template library one at a time, as n8n reviews each one.
