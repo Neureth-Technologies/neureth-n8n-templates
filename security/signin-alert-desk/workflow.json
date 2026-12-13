@@ -2965,7 +2965,12 @@
       "parameters": {
         "url": "https://raw.githubusercontent.com/Neureth-Technologies/neureth-n8n-templates/main/security/signin-alert-desk/test-alerts.json",
         "options": {
-          "timeout": 30000
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
         }
       },
       "id": "748753be-845d-2c6f-2cc6-3b3ecb8dbf37",
