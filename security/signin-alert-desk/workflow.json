@@ -7,7 +7,7 @@
         "width": 480,
         "height": 1008
       },
-      "id": "8abb853a-79f4-9741-9fe6-8a5b9a0f6275",
+      "id": "11e768d9-1e17-d8d1-06ab-86507e9131c2",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -23,7 +23,7 @@
         "height": 1008,
         "color": 7
       },
-      "id": "2b129a65-9730-d778-6c77-b0e8220a9a24",
+      "id": "023dc9f7-47cf-71dd-c33d-44cd642d8e07",
       "name": "Note: 1. Take in the alert",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -39,7 +39,7 @@
         "height": 1008,
         "color": 7
       },
-      "id": "1e1e7184-51e8-526c-bdf6-e17d0a8837d3",
+      "id": "03aec129-40a8-d1e5-ded5-82e41c98e3f4",
       "name": "Note: 2. Gather the facts",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -119,7 +119,7 @@
         "height": 1216,
         "color": 7
       },
-      "id": "341d0dd2-4eba-da8d-8f20-23998d8b0d26",
+      "id": "d6abdea3-defb-b74c-17d8-ef1ca0eb62dc",
       "name": "Note: 7. Close and tell the team",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -135,7 +135,7 @@
         "height": 384,
         "color": 7
       },
-      "id": "c83d2444-afad-eff2-90a0-461847fedc53",
+      "id": "7ade1163-6d61-ac9f-539f-bdeef3e1cf1b",
       "name": "Note: 8. Weekly report",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -191,11 +191,11 @@
         0,
         0
       ],
-      "webhookId": "502351c6-7390-10a2-0139-d1e612b674e5"
+      "webhookId": "8d7d6062-7b95-e877-3cb8-f982f8c069dc"
     },
     {
       "parameters": {},
-      "id": "d1fc8049-867e-3395-82c9-2950812ac174",
+      "id": "f142f9ab-9697-1aef-b0ec-794ee825ded9",
       "name": "Try it with a sample alert",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -210,7 +210,7 @@
         "jsonOutput": "={\n  \"body\": {\n    \"id\": \"sample-{{ $now.toFormat('yyyyLLdd-HHmmss') }}\",\n    \"title\": \"Sign-in from a new country\",\n    \"userEmail\": \"YOUR_WORK_EMAIL\",\n    \"time\": \"{{ $now.toISO() }}\",\n    \"location\": { \"city\": \"Frankfurt\", \"country\": \"DE\" },\n    \"ip\": \"203.0.113.24\",\n    \"device\": \"Chrome on Windows\",\n    \"source\": \"Google Workspace\",\n    \"severity\": \"medium\"\n  }\n}",
         "options": {}
       },
-      "id": "911544ca-ac37-2da2-98ea-7ff14b2ac90c",
+      "id": "32d16c72-783c-997b-a31d-c5ecff36cbd0",
       "name": "Sample alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -227,7 +227,7 @@
           "mode": "list"
         }
       },
-      "id": "df6cef47-f3d8-f45a-ae68-6363ac3cec79",
+      "id": "fb2f3c0f-87e4-db9a-b731-c0d05b735f6d",
       "name": "When running a test",
       "type": "n8n-nodes-base.evaluationTrigger",
       "typeVersion": 4.7,
@@ -242,7 +242,7 @@
         "jsonOutput": "={{ JSON.stringify({ isTest: true, body: Object.assign(JSON.parse($json.alert), { id: JSON.parse($json.alert).id + '-' + $execution.id }) }) }}",
         "options": {}
       },
-      "id": "67cd81fb-6e81-ca71-4e36-0a1516229e5c",
+      "id": "34f8fdd6-f843-62ec-3140-f10f3934d0b4",
       "name": "Use the test alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -256,25 +256,25 @@
         "assignments": {
           "assignments": [
             {
-              "id": "5076e1db-3a76-2bd4-9575-0433446d06cd",
+              "id": "9ebb0a7b-46fd-ddd4-38f1-993bf2ca478f",
               "name": "ourDomains",
               "value": "YOUR_COMPANY_DOMAIN",
               "type": "string"
             },
             {
-              "id": "09d15119-9593-a211-7ae7-80723cb53ac7",
+              "id": "e57f5d2a-dbd0-db04-f5ea-a40b522e6bfc",
               "name": "securitySpace",
               "value": "spaces/YOUR_SPACE_ID",
               "type": "string"
             },
             {
-              "id": "7b377847-f3db-26c0-db73-73997488cd74",
+              "id": "929cf0ed-90b4-da77-888d-2ef2797ba24b",
               "name": "securityTeamName",
               "value": "IT Security",
               "type": "string"
             },
             {
-              "id": "05cb01bb-f263-4762-efea-5646b0813167",
+              "id": "9b564e13-f7f7-38d7-3708-ceadce4efeb3",
               "name": "strikes",
               "value": 3,
               "type": "number"
@@ -286,7 +286,7 @@
               "type": "number"
             },
             {
-              "id": "94f214b2-22d4-9978-3e73-66363d2c95fb",
+              "id": "7ccc054c-339a-852a-6f62-c2f19cc17cc3",
               "name": "decisionHours",
               "value": 4,
               "type": "number"
@@ -304,13 +304,13 @@
               "type": "number"
             },
             {
-              "id": "515489b9-d640-0cb0-a0db-85416b40230c",
+              "id": "1d6ce2f5-ceff-3570-ac5f-746f81723dd9",
               "name": "adminsGoToSecurity",
               "value": true,
               "type": "boolean"
             },
             {
-              "id": "cd511039-e74f-b08d-3840-9a4b95c96014",
+              "id": "50f4af29-3cbf-f472-a1b0-46e2c3b74319",
               "name": "straightToSecurityFor",
               "value": "critical",
               "type": "string"
@@ -322,13 +322,13 @@
               "type": "string"
             },
             {
-              "id": "69f8c75d-9f15-9860-1999-a6af5f7650f8",
+              "id": "e7eba318-52d8-c8c7-3ce3-28e7a3734ba2",
               "name": "accountSecurityUrl",
               "value": "https://myaccount.google.com/security",
               "type": "string"
             },
             {
-              "id": "d686e08f-2113-501b-cead-63b71c2ab120",
+              "id": "599db517-6ac7-eb7e-8bb6-e15cfdad217e",
               "name": "timeZone",
               "value": "UTC",
               "type": "string"
@@ -338,7 +338,7 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "6353a44a-f156-9357-9d67-a6c54a05452d",
+      "id": "6353e593-f1a7-d7af-fc47-0b3d82ebe964",
       "name": "Settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -351,7 +351,7 @@
       "parameters": {
         "jsCode": "// Reads one sign-in alert, whatever its tool calls the fields, and checks who it is about.\n// Settings ran just before, so its values are on the same item. Alert text is cleaned here once:\n// nothing from an alert can format a Chat message, become a link or pass as an instruction to the AI step.\nconst item = $input.first().json;\nconst raw = item.body !== undefined ? item.body : item;\nconst a = (Array.isArray(raw) ? raw[0] : raw) || {};\n\nconst str = (v) => (v === undefined || v === null || typeof v === 'object' ? '' : String(v)).trim();\nconst pick = (...vals) => vals.map(str).find(Boolean) || '';\nconst lower = (v) => str(v).toLowerCase();\nconst list = (v) => lower(v).split(/[\\s,;]+/).filter(Boolean);\nconst obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});\nconst clean = (t, max = 160) => str(t)\n  .replace(/https?:\\/\\//gi, (m) => m.toLowerCase().replace('http', 'hxxp'))\n  .replace(/[<>|*~`\"%{}]/g, ' ')\n  .replace(/\\s+/g, ' ').trim().slice(0, max);\n\n// Field names used by common identity providers and SIEMs: Microsoft Entra ID risk detections, the Okta\n// System Log (actor, client), Google Workspace Alert Center (data.email, data.loginDetails) and plain JSON.\nconst user = obj(a.user);\nconst actor = obj(a.actor);\nconst client = obj(a.client);\nconst data = obj(a.data);\nconst login = obj(Array.isArray(data.loginDetails) ? data.loginDetails[0] : data.loginDetails);\nconst loc = a.location && typeof a.location === 'object' ? a.location : client.geographicalContext && typeof client.geographicalContext === 'object' ? client.geographicalContext : a.location;\nconst userEmail = lower(pick(a.userEmail, a.user_email, a.email, user.email, user.mail, typeof a.user === 'string' ? a.user : '',\n  a.userPrincipalName, a.upn, actor.email, actor.alternateId, data.email, a.username));\nconst nameFromEmail = userEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\\b\\w/g, (c) => c.toUpperCase());\nconst userName = clean(pick(a.userName, a.user_name, a.userDisplayName, user.name, user.displayName, a.displayName, actor.displayName, actor.name) || nameFromEmail, 80);\nconst country = clean(loc && typeof loc === 'object' ? pick(loc.country, loc.countryOrRegion, loc.countryCode) : pick(a.country), 60);\nconst where = clean(loc && typeof loc === 'object'\n  ? [loc.city, loc.region || loc.state, country].map(str).filter(Boolean).join(', ')\n  : pick(loc, [str(a.city), str(a.country)].filter(Boolean).join(', ')), 100);\nconst ip = clean(pick(a.ip, a.ipAddress, a.ip_address, a.sourceIp, a.src_ip, a.clientIp, client.ipAddress, login.ipAddress), 60);\nconst device = clean(pick(a.device, a.deviceName, a.userAgent, a.user_agent, obj(client.userAgent).rawUserAgent, a.app, a.application,\n  typeof a.client === 'string' ? a.client : ''), 120);\n// Entra's risk types are camelCase (\"unfamiliarFeatures\"): shown as words.\nconst riskType = str(a.riskEventType).replace(/^([a-z]+)((?:[A-Z][a-z]*)+)$/, (m) => m.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()).replace(/^\\w/, (c) => c.toUpperCase());\nconst title = clean(pick(a.title, a.alertName, a.alert, a.displayMessage, riskType, a.event, a.eventName, a.type, a.name, a.rule, a.ruleName, a.summary), 120)\n  || 'Unusual activity on your account';\nconst source = clean(pick(a.source, a.product, a.vendor, a.tool), 60);\nconst severity = lower(pick(a.severity, a.priority, a.risk, a.riskLevel)).replace(/[^a-z0-9 -]/g, '').slice(0, 20) || 'medium';\nconst details = clean(pick(a.details, a.description), 300);\n\n// Times are shown in the team's time zone.\nlet timeZone = str(item.timeZone) || 'UTC';\ntry { new Intl.DateTimeFormat('en-GB', { timeZone }); } catch (e) { timeZone = 'UTC'; }\nconst whenRaw = pick(a.time, a.timestamp, a.eventTime, a.detectedDateTime, a.activityDateTime, a.createdDateTime, a.published,\n  a.createTime, a.startTime, login.loginTime, a.created_at, a.date);\nlet when = whenRaw ? new Date(/^\\d+$/.test(whenRaw) ? Number(whenRaw) * (whenRaw.length <= 10 ? 1000 : 1) : whenRaw) : new Date();\nif (isNaN(when)) when = new Date();\nconst format = (d) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short', timeZone }).format(d);\n\n// The ID \"Drop repeated alerts\" uses, so a retried webhook is handled once.\nconst alertId = clean(pick(a.id, a.alertId, a.alert_id, a.eventId, a.uid, a.uuid), 100) || [userEmail, title, when.toISOString().slice(0, 16)].join('|');\n\n// Only people at your own domains are handled. People on the doNotAsk list are never messaged: their alerts go to security.\n// Test alerts (from \"Use the test alert\") use example addresses and are always handled.\nconst isTest = item.isTest === true;\nconst ourDomains = list(item.ourDomains);\nlet notOursReason = '';\nif (isTest) notOursReason = '';\nelse if (!userEmail) notOursReason = 'The alert names no email address.';\nelse if (!/^[^\\s@<>()\",;:]+@[a-z0-9.-]+\\.[a-z]{2,}$/.test(userEmail)) notOursReason = `\"${clean(userEmail, 80)}\" is not an email address.`;\nelse if (!ourDomains.some((d) => userEmail.endsWith('@' + d) || userEmail.endsWith('.' + d))) notOursReason = `${userEmail} is outside ourDomains.`;\nconst onDoNotAsk = !isTest && !notOursReason && list(item.doNotAsk).includes(userEmail);\n\nconst num = (v, d, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(Number(v)) && str(v) !== '' ? Number(v) : d));\nconst strikes = Math.round(num(item.strikes, 3, 1, 10));\nconst minutesBetweenStrikes = Math.round(num(item.minutesBetweenStrikes, 5, 1, 1440));\nconst mins = (n) => (n === 1 ? '1 minute' : `${n} minutes`);\nconst marks = { critical: '🔴', high: '🟠', medium: '🟡', low: '🟢' };\n\n// The facts block: shown in the question and in the security card, and kept when a message is rewritten.\nconst facts = [\n  `${marks[severity] || '⚪'} *Severity:* ${severity.toUpperCase()}`,\n  `🕒 *When:* ${format(when)}`,\n  where || ip ? `📍 *Where:* ${[where, ip ? 'IP ' + ip : ''].filter(Boolean).join(' · ')}` : '',\n  device ? `💻 *Device:* ${device}` : '',\n  source ? `🔎 *Flagged by:* ${source}` : '',\n  details ? `📝 *Details:* ${details}` : '',\n].filter(Boolean).join('\\n');\n\nreturn [{\n  json: {\n    alertId, title, severity, source, details, where, country, ip, device,\n    userEmail, userName, firstName: userName.split(' ')[0] || 'there',\n    whenText: format(when), receivedText: format(new Date()),\n    headline: `*${title}* on your account${userEmail ? ` (${userEmail})` : ''}`,\n    facts,\n    isTest,\n    isOurs: !notOursReason,\n    notOursReason,\n    onDoNotAsk,\n    strikes, minutesBetweenStrikes,\n    intervalText: mins(minutesBetweenStrikes),\n    totalText: mins(strikes * minutesBetweenStrikes),\n    decisionHours: num(item.decisionHours, 4, 0.05, 72),\n    abuseLimit: num(item.abuseLimit, 50, 1, 100),\n    rememberDays: Math.round(num(item.rememberDays, 90, 1, 3650)),\n    adminsGoToSecurity: item.adminsGoToSecurity !== false && str(item.adminsGoToSecurity) !== 'false',\n    straightToSecurityFor: list(item.straightToSecurityFor),\n    securityTeamName: clean(item.securityTeamName, 60) || 'IT Security',\n    securitySpace: /^spaces\\/[A-Za-z0-9_-]+$/.test(str(item.securitySpace)) ? str(item.securitySpace) : '',\n    accountSecurityUrl: /^https:\\/\\/[^\\s<>|\"]+$/.test(str(item.accountSecurityUrl)) ? str(item.accountSecurityUrl) : '',\n    timeZone,\n  },\n}];\n"
       },
-      "id": "44f98db3-820f-4f23-89d1-4e63778016ac",
+      "id": "c05122c9-6c4c-6cdd-862e-6417e9c6d82d",
       "name": "Read the alert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -366,7 +366,7 @@
         "dedupeValue": "={{ $json.alertId }}",
         "options": {}
       },
-      "id": "6b0942f8-2611-5515-699c-bb6ede38be09",
+      "id": "31b46b8f-3194-4b3d-ab93-c56d2082f9bb",
       "name": "Drop repeated alerts",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
@@ -387,7 +387,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "7f64a731-94b9-c736-6fe9-f8623338d4d4",
+              "id": "3f23ed83-a6a0-69d0-aa70-346d04f3f1e0",
               "leftValue": "={{ $json.isOurs }}",
               "rightValue": "",
               "operator": {
@@ -401,7 +401,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "175f8dd1-8012-0ea2-bf1a-8dc2a654cd33",
+      "id": "c584bd7d-21a8-807f-4b51-5bb2b975c15f",
       "name": "One of ours?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -572,7 +572,7 @@
         },
         "options": {}
       },
-      "id": "bc8730df-e111-c009-741c-84ae6674680d",
+      "id": "8adf690b-ea1d-aff9-687c-b4ba3cf12567",
       "name": "Log it: not one of ours",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -717,7 +717,7 @@
         "orderByColumn": "createdAt",
         "orderByDirection": "DESC"
       },
-      "id": "646b1644-463f-906f-4fa2-4abcf014f0ba",
+      "id": "5ae9d44e-ffad-d7e5-75f9-28beea41aaa8",
       "name": "Find their past alerts",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -739,7 +739,7 @@
               "type": "boolean"
             },
             {
-              "id": "86e8f3c7-7304-5219-36b6-036b891e503f",
+              "id": "8aed04b1-ba39-06d6-14ef-c1acbd2d82dc",
               "name": "abuseScore",
               "value": "={{ ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null) ? (($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null).abuseScore ?? -1) : (((() => { try { return $('Check the IP on AbuseIPDB').first().json } catch (e) { return { failed: true } } })().data || {}).ipAddress ? Number(((() => { try { return $('Check the IP on AbuseIPDB').first().json } catch (e) { return { failed: true } } })().data || {}).abuseConfidenceScore) : -1) }}",
               "type": "number"
@@ -757,7 +757,7 @@
               "type": "string"
             },
             {
-              "id": "cc406aa2-b2c1-2638-0940-ccc674ea593e",
+              "id": "ea86de48-67cc-dc67-95f0-715df55faf77",
               "name": "network",
               "value": "={{ ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null) ? ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null).network : String(((() => { try { return $('Check the IP on AbuseIPDB').first().json } catch (e) { return { failed: true } } })().data || {}).isp || ((() => { try { return $('Check the IP on AbuseIPDB').first().json } catch (e) { return { failed: true } } })().data || {}).domain || '').replace(/https?:\\/\\/\\S+/gi, ' ').replace(/[<>|*~`{}]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80) }}",
               "type": "string"
@@ -775,7 +775,7 @@
               "type": "boolean"
             },
             {
-              "id": "b625ce2a-e10d-856c-117d-b52416877d82",
+              "id": "fcc2352b-646c-58a3-76aa-8b37f9e4ce83",
               "name": "isAdmin",
               "value": "={{ ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null) ? ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null).isAdmin : ((() => { try { return $('Look them up in the directory').first().json } catch (e) { return { failed: true } } })().isAdmin === true || (() => { try { return $('Look them up in the directory').first().json } catch (e) { return { failed: true } } })().isDelegatedAdmin === true) }}",
               "type": "boolean"
@@ -787,13 +787,13 @@
               "type": "boolean"
             },
             {
-              "id": "b403c9f5-9b0b-3c30-8355-377a7d0eb7d7",
+              "id": "050f205c-aa4e-69a5-2b7b-4551b52a0de5",
               "name": "usualPlaces",
               "value": "={{ ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null) ? (($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null).usualPlaces || []).map(p => ({ ...p, lastConfirmed: $now.minus({ days: p.daysAgo || 0 }).toISO() })) : $('Find their usual places').all().map(i => i.json).filter(r => r.placeKey).map(r => ({ placeKey: r.placeKey, country: r.country, network: r.network, lastConfirmed: r.lastConfirmed, confirmations: r.confirmations })) }}",
               "type": "array"
             },
             {
-              "id": "5083efc0-a13e-5697-ac20-34659513355f",
+              "id": "9ba3a85a-6107-e491-b5f5-ad55c6d6cede",
               "name": "recentAlerts",
               "value": "={{ ($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null) ? (($('Read the alert').first().json.isTest ? JSON.parse($('When running a test').first().json.facts) : null).recentAlerts || []).map(a => ({ ...a, openedAt: $now.minus({ minutes: a.minutesAgo || 0 }).toISO() })) : $('Find their past alerts').all().map(i => i.json).filter(r => r.alertId && r.alertId !== $('Read the alert').first().json.alertId).slice(0, 10).map(r => ({ title: r.title, place: r.place, network: r.network, answer: r.answer, outcome: r.outcome, openedAt: r.openedAt })) }}",
               "type": "array"
@@ -802,7 +802,7 @@
         },
         "options": {}
       },
-      "id": "54201241-e3c8-97c6-ee20-33c2cf28fa56",
+      "id": "9436c9c0-368f-d68d-5d2a-75f76c158a53",
       "name": "Collect the facts",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -817,13 +817,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "a577ea95-23f7-9f5c-f346-720d1c7a43ff",
+              "id": "09a87b29-9a2d-1f5e-0640-6d3ba1f9afc3",
               "name": "country",
               "value": "={{ String($json.ipCountry || $('Read the alert').first().json.country || '').toUpperCase() }}",
               "type": "string"
             },
             {
-              "id": "35df27e6-cb98-13f2-6848-d23966166243",
+              "id": "03016e40-10bd-a83c-a65d-ad66b626db31",
               "name": "placeKey",
               "value": "={{ (String($json.ipCountry || $('Read the alert').first().json.country || '') + '|' + String($json.network || '')).toLowerCase() }}",
               "type": "string"
@@ -835,19 +835,19 @@
               "type": "object"
             },
             {
-              "id": "5d4ee4cc-5147-31f0-8601-82adc5c1fe42",
+              "id": "418cb1e5-02d2-24e3-82d3-2433e7f4dc10",
               "name": "knownPlace",
               "value": "={{ !!$json.network && ($json.usualPlaces || []).some(p => p.placeKey === (String($json.ipCountry || $('Read the alert').first().json.country || '') + '|' + String($json.network || '')).toLowerCase() && ($now.toMillis() - new Date(p.lastConfirmed).getTime()) / 864e5 <= $('Read the alert').first().json.rememberDays) }}",
               "type": "boolean"
             },
             {
-              "id": "da31d051-3382-99bb-de89-c812f358c71c",
+              "id": "1353e0c3-d318-4c81-1d6d-23c5ee31a50c",
               "name": "knownCountry",
               "value": "={{ !!($json.ipCountry || $('Read the alert').first().json.country) && ($json.usualPlaces || []).some(p => String(p.country).toLowerCase() === String($json.ipCountry || $('Read the alert').first().json.country).toLowerCase() && ($now.toMillis() - new Date(p.lastConfirmed).getTime()) / 864e5 <= $('Read the alert').first().json.rememberDays) }}",
               "type": "boolean"
             },
             {
-              "id": "410dbb6f-4fa3-b99b-9429-0385488c31b8",
+              "id": "9af472f5-e4e7-2cc2-dc6a-ccbe33854b1f",
               "name": "saidNoRecently",
               "value": "={{ ($json.recentAlerts || []).some(a => (a.answer === 'no' || a.outcome === 'contained') && ($now.toMillis() - new Date(a.openedAt).getTime()) / 864e5 <= 14) }}",
               "type": "boolean"
@@ -871,13 +871,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "900f3ded-105c-c926-4370-4013cf9defd3",
+              "id": "4b3be3c5-8f4b-7360-c755-6e48a3c238c4",
               "name": "securityWhy",
               "value": "={{ [($json.isTor) ? 'AbuseIPDB: the IP is a Tor exit node' : '', ($json.abuseScore >= $('Read the alert').first().json.abuseLimit) ? 'AbuseIPDB: abuse score ' + $json.abuseScore + '/100' : '', ($('Read the alert').first().json.straightToSecurityFor.includes($('Read the alert').first().json.severity)) ? 'Alert: ' + $('Read the alert').first().json.severity + ' severity' : '', ($json.isAdmin && $('Read the alert').first().json.adminsGoToSecurity && !$json.knownPlace) ? 'Directory: an admin account, from a new place' : '', ($json.saidNoRecently) ? 'Past alerts: they said it wasn’t them in the last 14 days' : '', ($('Read the alert').first().json.onDoNotAsk) ? 'Settings: on the do-not-ask list' : ''].filter(Boolean) }}",
               "type": "array"
             },
             {
-              "id": "c07a9cac-8efd-ea45-4020-4f3860de7c7a",
+              "id": "faa6449a-8362-f089-dbdf-364fe159adf4",
               "name": "ruleRoute",
               "value": "={{ (($json.isTor) || ($json.abuseScore >= $('Read the alert').first().json.abuseLimit) || ($('Read the alert').first().json.straightToSecurityFor.includes($('Read the alert').first().json.severity)) || ($json.isAdmin && $('Read the alert').first().json.adminsGoToSecurity && !$json.knownPlace) || ($json.saidNoRecently) || ($('Read the alert').first().json.onDoNotAsk)) ? 'security' : ($json.knownPlace && !$json.isAdmin && $json.abuseScore < 25) ? 'close' : 'ask' }}",
               "type": "string"
@@ -893,7 +893,7 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "9898778e-b8df-cb92-25a6-8e1b8990a107",
+      "id": "c33e1a5e-375a-0cab-c9e1-38e27ddc31bb",
       "name": "Apply the rules",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -947,7 +947,7 @@
         "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"risk\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"low\",\n        \"medium\",\n        \"high\"\n      ]\n    },\n    \"route\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"close\",\n        \"ask\",\n        \"security\"\n      ]\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"One sentence for the security team\"\n    },\n    \"questionForPerson\": {\n      \"type\": \"string\",\n      \"description\": \"One plain sentence to the person saying what was seen; no links\"\n    },\n    \"evidence\": {\n      \"type\": \"string\",\n      \"description\": \"Up to four short findings separated by \\\" | \\\", each starting with its source\"\n    }\n  },\n  \"required\": [\n    \"risk\",\n    \"route\",\n    \"summary\",\n    \"questionForPerson\",\n    \"evidence\"\n  ]\n}",
         "autoFix": true
       },
-      "id": "684d8bdf-4263-ce21-58e1-eee6c7715746",
+      "id": "5afe7cf1-a6be-c4c5-9524-bde3482b2754",
       "name": "Read the decision",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -966,7 +966,7 @@
         },
         "options": {}
       },
-      "id": "57a01228-407a-3dc4-b8ad-27522f649125",
+      "id": "e5b8a3ab-3a73-75ff-866c-68d3ad1f20d0",
       "name": "Claude for format fixes",
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
       "typeVersion": 1.3,
@@ -1012,7 +1012,7 @@
         "fieldsToInclude": "selected",
         "fields": "ipAddress,abuseConfidenceScore,countryCode,usageType,isp,isTor,totalReports"
       },
-      "id": "93079f70-e381-065c-3687-c291e72d85b2",
+      "id": "2224cc19-cb8b-d7b3-03c2-602aad1df3ae",
       "name": "Check another IP",
       "type": "n8n-nodes-base.httpRequestTool",
       "typeVersion": 4.2,
@@ -1026,7 +1026,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "7de3772a-757d-cd59-b434-ac811b790461",
+              "id": "fe57a24c-a8eb-9c1a-0246-9f1f297b1e5d",
               "name": "route",
               "value": "={{ (['close', 'ask', 'security'].indexOf(($json.output || {}).route) > ['close', 'ask', 'security'].indexOf($('Apply the rules').first().json.ruleRoute) ? ($json.output || {}).route : $('Apply the rules').first().json.ruleRoute) }}",
               "type": "string"
@@ -1044,7 +1044,7 @@
               "type": "boolean"
             },
             {
-              "id": "e9130120-704e-bfd4-3777-ebbdd4688e7d",
+              "id": "edb46b75-955b-25a8-9b62-757b5c319e92",
               "name": "summary",
               "value": "={{ ($json.output || {}).summary ? String(($json.output || {}).summary || '').replace(/https?:\\/\\/\\S+/gi, ' ').replace(/[<>|*~`{}]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 300) : 'Rules only (Claude gave no answer): ' + $('Apply the rules').first().json.findings.slice(0, 3).join('; ') }}",
               "type": "string"
@@ -1313,7 +1313,7 @@
         },
         "options": {}
       },
-      "id": "2cad95d4-8660-7eb6-4fd7-6cccdc64d191",
+      "id": "eaa698f0-54df-9039-bb3c-e5d9b5df5a3b",
       "name": "Open the case",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1334,7 +1334,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "8e657ca7-26ba-015e-3835-7890ec9eba18",
+              "id": "6dd3caeb-e90b-8c9b-edaa-18aa69ed708a",
               "leftValue": "={{ $('Decide the route').first().json.route }}",
               "rightValue": "close",
               "operator": {
@@ -1347,7 +1347,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "22acbb04-3257-1eb6-7686-37a834d6995c",
+      "id": "12a78b6a-7178-d04e-3b49-cd5ffd85efc3",
       "name": "Usual place?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1429,7 +1429,7 @@
         },
         "options": {}
       },
-      "id": "19a390a8-144b-fcff-90b5-225e861327a4",
+      "id": "d928fa04-5dcc-6b73-3be9-d73e29f705de",
       "name": "Close it as a usual place",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1452,7 +1452,7 @@
         },
         "options": {}
       },
-      "id": "3f9d8721-23c4-cd5b-114f-5b29e59d53ed",
+      "id": "afdcd32f-4c47-ab0c-1fcc-1e8b2cc62b1d",
       "name": "Pack the case",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1515,7 +1515,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "2bfbb243-902f-1ba5-bc34-c3e2fd2c681b",
+              "id": "6030c4dd-738a-e9dc-827f-5c4c610a26a3",
               "leftValue": "={{ $('When a case is handed over').first().json.case.route }}",
               "rightValue": "ask",
               "operator": {
@@ -1548,7 +1548,7 @@
         "jsonBody": "={{ JSON.stringify({ space: { spaceType: 'DIRECT_MESSAGE' }, memberships: [{ member: { name: 'users/' + $('When a case is handed over').first().json.case.userEmail, type: 'HUMAN' } }] }) }}",
         "options": {}
       },
-      "id": "399d8c3c-44cf-8e98-ed07-9756c54c8b0e",
+      "id": "a78ea7d6-7bec-b5ed-e257-ab0290a59078",
       "name": "Open a chat with them",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1617,7 +1617,7 @@
     },
     {
       "parameters": {},
-      "id": "54520e44-9347-23c3-7aa5-00d950f1417c",
+      "id": "b96fd8a0-e2e0-2bad-96cf-b65bdce4aab8",
       "name": "Over to security",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
@@ -1679,7 +1679,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "90592dfc-9c11-a2e7-7010-76721bfedea5",
+              "id": "bd90c36d-8d01-0f05-28a0-4dec420b37a3",
               "name": "answer",
               "value": "={{ ['yes', 'no'].includes(String($json.query?.answer ?? '').toLowerCase()) ? String($json.query.answer).toLowerCase() : '' }}",
               "type": "string"
@@ -1706,7 +1706,7 @@
         },
         "options": {}
       },
-      "id": "582d7129-9947-11d5-8aaa-6b59a68ca50c",
+      "id": "c6fc233f-26fd-ef16-df68-5ce79d703c6d",
       "name": "Read the reply",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1754,7 +1754,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "07413c4b-29a9-d69a-50e1-478f8e752960",
+                    "id": "0298cd29-b175-0b0c-ba46-623a13f6353b",
                     "leftValue": "={{ $json.answer }}",
                     "rightValue": "no",
                     "operator": {
@@ -1826,7 +1826,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "d8ebad4e-ade2-3432-2f44-cfe0c4b14fc9",
+              "id": "d56395d2-1d02-696d-23b4-4ec13500ab46",
               "leftValue": "={{ $('Read the reply').last().json.isLast }}",
               "rightValue": "",
               "operator": {
@@ -1840,7 +1840,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "37e13609-10b2-4a7e-e62e-172dc8931dc0",
+      "id": "5656e4d3-9bf0-4be6-43f5-c78b7f0373d6",
       "name": "Last strike?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1881,7 +1881,7 @@
           "text": "=🔴 *ESCALATED · You said this wasn’t you*\n{{ $('When a case is handed over').first().json.case.headline }}\n\n{{ $('When a case is handed over').first().json.case.facts }}\n\n*Do these now:*\n{{ $('When a case is handed over').first().json.case.accountSecurityUrl ? '1️⃣ Change your password on <' + $('When a case is handed over').first().json.case.accountSecurityUrl + '|your account security page>.' : '1️⃣ Change your password.' }}\n2️⃣ On the same page, sign out of every device you don’t recognise.\n3️⃣ Don’t approve any sign-in prompt you didn’t start yourself.\n\n{{ $('When a case is handed over').first().json.case.securityTeamName }} has been alerted and may lock the account while they check. Answered {{ $now.setZone($('When a case is handed over').first().json.case.timeZone).toFormat('d LLL, HH:mm ZZZZ') }}."
         }
       },
-      "id": "e771cd1e-7207-934d-9d1b-d4b1fb3c0bb4",
+      "id": "27add05f-3d33-0dbb-5dec-52361ba1b37d",
       "name": "Mark it escalated",
       "type": "n8n-nodes-base.googleChat",
       "typeVersion": 1,
@@ -1902,7 +1902,7 @@
           "text": "=⏱️ *NO ANSWER · Passed to {{ $('When a case is handed over').first().json.case.securityTeamName }}*\n{{ $('When a case is handed over').first().json.case.headline }}\n\n{{ $('When a case is handed over').first().json.case.facts }}\n\nNo answer after {{ ($('Read the reply').last().json.strike + ($('Read the reply').last().json.strike === 1 ? ' reminder' : ' reminders')) }} in {{ $('When a case is handed over').first().json.case.totalText }}, so these answer links have closed. {{ $('When a case is handed over').first().json.case.securityTeamName }} will decide what happens next."
         }
       },
-      "id": "cbe6bab0-7820-21dd-8961-2c75f4ce9ef8",
+      "id": "3b3fb07e-b2c0-1b1d-03ff-ed49248a2da7",
       "name": "Mark it unanswered",
       "type": "n8n-nodes-base.googleChat",
       "typeVersion": 1,
@@ -1938,7 +1938,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "9128c803-d6c0-f728-898c-4a859e3f7bfe",
+      "id": "2b74aa04-601f-a13f-4892-dc69bf4633e2",
       "name": "Safe to remember?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -2082,13 +2082,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "bfc54ffe-ac53-24a3-a738-3cae9d475847",
+              "id": "1bcbe8f8-2c41-c7ef-ea33-6aed1bf3a4a2",
               "name": "answer",
               "value": "yes",
               "type": "string"
             },
             {
-              "id": "8db57013-3928-629f-b1da-4c609f0aa2c7",
+              "id": "da7c363b-06f0-9a8d-76cf-8c2774aa2af3",
               "name": "outcome",
               "value": "confirmed",
               "type": "string"
@@ -2100,7 +2100,7 @@
               "type": "string"
             },
             {
-              "id": "5b00e3bd-48b1-a152-c758-0856fe9d4b15",
+              "id": "08639e30-bc84-9aea-5b58-da43bffcddbf",
               "name": "action",
               "value": "={{ $('Remember this place').isExecuted ? 'Confirmed; learned ' + $('When a case is handed over').first().json.case.country + ' · ' + $('When a case is handed over').first().json.case.network + ' as a usual place' : 'Confirmed; place not learned (' + ($('When a case is handed over').first().json.case.network ? 'risky network' : 'network unknown') + ')' }}",
               "type": "string"
@@ -2109,7 +2109,7 @@
         },
         "options": {}
       },
-      "id": "dfcf2dfd-734d-1db8-fc39-df8d720665fc",
+      "id": "c2c2b19a-b5ca-a374-c570-08c049ba3ab6",
       "name": "Outcome: they confirmed",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -2123,13 +2123,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "28ac579c-eacf-874c-92fe-5136ce469737",
+              "id": "1802ceb6-26f3-ed0f-3af0-01d0b16aab56",
               "name": "answer",
               "value": "={{ $('Mark it escalated').isExecuted ? 'no' : $('Mark it unanswered').isExecuted ? 'none' : 'not asked' }}",
               "type": "string"
             },
             {
-              "id": "201213b8-3844-1a5b-ffb4-6fb1516b7774",
+              "id": "2a3c1e5a-e9f4-9244-c6e7-0bfac4e26df3",
               "name": "handover",
               "value": "={{ $('Mark it escalated').isExecuted ? 'They said it wasn’t them.'\n  : $('Mark it unanswered').isExecuted ? 'No answer after ' + $('When a case is handed over').first().json.case.strikes + ($('When a case is handed over').first().json.case.strikes === 1 ? ' reminder' : ' reminders') + ' in ' + $('When a case is handed over').first().json.case.totalText + '.'\n  : $('Open a chat with them').isExecuted ? 'Could not ask them in Google Chat: ' + (($('Open a chat with them').isExecuted && (() => { try { const j = $('Open a chat with them').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) ? 'it would not open a direct message with them.' : String(($json).error?.description || ($json).error?.message || (typeof ($json).error === 'string' ? ($json).error : '') || ($json).details?.description || ($json).description || ($json).message || 'no reason given').replace(/[<>|*~`\"]/g, ' ').replace(/\\s+/g, ' ').slice(0, 200))\n  : 'Sent straight to you: ' + ($('When a case is handed over').first().json.case.raisedByClaude ? 'Claude raised it. ' + $('When a case is handed over').first().json.case.summary : $('When a case is handed over').first().json.case.securityWhy.join('; ') + '.') }}",
               "type": "string"
@@ -2209,7 +2209,7 @@
         3168,
         1744
       ],
-      "webhookId": "44b20c8e-9f7d-25ea-b7cd-be2df0348546",
+      "webhookId": "5fc859a0-69af-22da-88df-3a11bc2daf5e",
       "onError": "continueRegularOutput"
     },
     {
@@ -2227,7 +2227,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "6bba6597-0706-da7d-84d0-9b727253cf08",
+                    "id": "8ef588db-01b2-d331-e9ca-9ab21b910c83",
                     "leftValue": "={{ String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '') }}",
                     "rightValue": "Sign out",
                     "operator": {
@@ -2251,7 +2251,7 @@
                 "combinator": "and",
                 "conditions": [
                   {
-                    "id": "c45a09d4-5534-613d-dc99-fb651f1dfef6",
+                    "id": "5cc76c21-34a6-fdae-ca50-1daa37e78f4d",
                     "leftValue": "={{ String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '') }}",
                     "rightValue": "Suspend",
                     "operator": {
@@ -2289,7 +2289,7 @@
         "nodeCredentialType": "gSuiteAdminOAuth2Api",
         "options": {}
       },
-      "id": "24f2793e-375f-deb9-5548-0282579f4760",
+      "id": "4d8bd2db-5a34-842f-47db-04bccce957ff",
       "name": "Sign them out everywhere",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -2335,7 +2335,7 @@
           "suspendUi": true
         }
       },
-      "id": "889595c3-41ed-bd97-5fbb-2efa978ff079",
+      "id": "dda17960-ba0c-c39d-66bd-0b0aa00c4885",
       "name": "Suspend the account",
       "type": "n8n-nodes-base.gSuiteAdmin",
       "typeVersion": 1,
@@ -2356,19 +2356,19 @@
               "type": "string"
             },
             {
-              "id": "80048499-50f3-d3ea-a0ab-0001d603d344",
+              "id": "b7c57b47-93db-3f0d-267c-fd8dbf05988e",
               "name": "outcome",
               "value": "={{ /^(Sign out|Suspend)/.test(String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '')) ? ((($('Sign them out everywhere').isExecuted && (() => { try { const j = $('Sign them out everywhere').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) || ($('Force a new password').isExecuted && (() => { try { const j = $('Force a new password').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) || ($('Suspend the account').isExecuted && (() => { try { const j = $('Suspend the account').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })())) ? 'lock-out failed' : 'contained') : String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '') ? 'no action' : 'no decision' }}",
               "type": "string"
             },
             {
-              "id": "1d1dbdbb-e8bc-78e8-251b-668059b86df2",
+              "id": "41f8152d-7eaa-8e65-16f3-0bf78b87b81f",
               "name": "status",
               "value": "={{ String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '') && !(($('Sign them out everywhere').isExecuted && (() => { try { const j = $('Sign them out everywhere').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) || ($('Force a new password').isExecuted && (() => { try { const j = $('Force a new password').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) || ($('Suspend the account').isExecuted && (() => { try { const j = $('Suspend the account').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })())) ? 'closed' : 'needs a decision' }}",
               "type": "string"
             },
             {
-              "id": "70126d88-6cd9-df3a-0027-0535d929e076",
+              "id": "3d80ba8b-4508-b716-23f4-353d7e14389a",
               "name": "action",
               "value": "={{ (String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '').startsWith('Suspend') ? (($('Suspend the account').isExecuted && (() => { try { const j = $('Suspend the account').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) ? 'Suspend failed: ' + (($json.error || $json.description) ? String(($json).error?.description || ($json).error?.message || (typeof ($json).error === 'string' ? ($json).error : '') || ($json).details?.description || ($json).description || ($json).message || 'no reason given').replace(/[<>|*~`\"]/g, ' ').replace(/\\s+/g, ' ').slice(0, 200) : 'check the Workspace Admin credential and its scopes') : 'Suspended the account')\n  : String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '').startsWith('Sign out') ? (($('Sign them out everywhere').isExecuted && (() => { try { const j = $('Sign them out everywhere').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) ? 'Sign-out failed' : 'Signed out everywhere') + '; ' + (($('Force a new password').isExecuted && (() => { try { const j = $('Force a new password').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) ? 'new password not forced' : 'new password at next sign-in') + ((($('Sign them out everywhere').isExecuted && (() => { try { const j = $('Sign them out everywhere').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) || ($('Force a new password').isExecuted && (() => { try { const j = $('Force a new password').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })()) || ($('Suspend the account').isExecuted && (() => { try { const j = $('Suspend the account').first().json; return !!(j.error || (j.message && j.description && !j.id)) } catch (e) { return true } })())) ? ' (' + (($json.error || $json.description) ? String(($json).error?.description || ($json).error?.message || (typeof ($json).error === 'string' ? ($json).error : '') || ($json).details?.description || ($json).description || ($json).message || 'no reason given').replace(/[<>|*~`\"]/g, ' ').replace(/\\s+/g, ' ').slice(0, 200) : 'check the Workspace Admin credential and its scopes') + ')' : '')\n  : String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Action || '') || 'No decision in ' + ($('When a case is handed over').first().json.case.decisionHours >= 1 ? $('When a case is handed over').first().json.case.decisionHours + ($('When a case is handed over').first().json.case.decisionHours === 1 ? ' hour' : ' hours') : Math.round($('When a case is handed over').first().json.case.decisionHours * 60) + ' minutes')) + (((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Note ? ' · Note: ' + String(((() => { try { return $('Ask security what to do').first().json } catch (e) { return { failed: true } } })().data || {}).Note || '').replace(/https?:\\/\\/\\S+/gi, ' ').replace(/[<>|*~`{}]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 200) : '') }}",
               "type": "string"
@@ -2635,7 +2635,7 @@
         },
         "additionalFields": {}
       },
-      "id": "d7b373a4-24f8-6196-9bda-c477bfbe2029",
+      "id": "4454e0d8-701e-d923-a663-05dba4061b31",
       "name": "Post the outcome",
       "type": "n8n-nodes-base.googleChat",
       "typeVersion": 1,
@@ -2659,7 +2659,7 @@
           ]
         }
       },
-      "id": "e24a7192-4089-f77e-55a1-464c1848d26a",
+      "id": "847dad81-b7a0-a250-fde8-ee1937c57285",
       "name": "Every Monday at 9:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -2679,13 +2679,13 @@
               "type": "string"
             },
             {
-              "id": "e1896862-9ab7-2025-43ce-f893fb28d5b0",
+              "id": "b428a732-42e5-89bc-6e60-bbc554df110b",
               "name": "securityTeamName",
               "value": "IT Security",
               "type": "string"
             },
             {
-              "id": "e23e61e3-0af2-e918-f0b4-4591240b0966",
+              "id": "7d5e92e0-1fe9-a6c3-d8db-dcd3d8d531c0",
               "name": "timeZone",
               "value": "UTC",
               "type": "string"
@@ -2713,7 +2713,7 @@
         },
         "returnAll": true
       },
-      "id": "027825b1-a720-ff37-de5b-e90a476d5b2b",
+      "id": "d11c0c4d-e5e8-ed89-f8c8-08b9c51abdc0",
       "name": "Read the alert log",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2729,7 +2729,7 @@
         "destinationFieldName": "alerts",
         "options": {}
       },
-      "id": "0b9e2bfe-7d53-2853-7e53-02c2e9af6722",
+      "id": "c5692c63-68f9-cd26-5f4c-56a2cb06247c",
       "name": "Collect the week",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
@@ -2913,7 +2913,7 @@
           "createIfNotExists": true
         }
       },
-      "id": "3e90e051-ceee-2127-33ad-dd6cecb0c694",
+      "id": "dd197be1-1d2f-dd5d-1190-e3a30fc1959f",
       "name": "Create the usual-places table",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -2973,7 +2973,7 @@
           }
         }
       },
-      "id": "748753be-845d-2c6f-2cc6-3b3ecb8dbf37",
+      "id": "f2795f54-d937-eec8-17e3-3f6aff7d6c9d",
       "name": "Download the 12 test alerts",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -3059,7 +3059,7 @@
         },
         "options": {}
       },
-      "id": "8b6c4c79-5a11-08a1-30c3-3fa922112fa4",
+      "id": "ce7b41e8-d4cc-fa15-d000-50bc1b956d50",
       "name": "Save the test alerts",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
