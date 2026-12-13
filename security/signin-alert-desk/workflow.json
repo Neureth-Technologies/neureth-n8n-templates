@@ -2964,7 +2964,9 @@
     {
       "parameters": {
         "url": "https://raw.githubusercontent.com/Neureth-Technologies/neureth-n8n-templates/main/security/signin-alert-desk/test-alerts.json",
-        "options": {}
+        "options": {
+          "timeout": 30000
+        }
       },
       "id": "748753be-845d-2c6f-2cc6-3b3ecb8dbf37",
       "name": "Download the 12 test alerts",
@@ -2974,7 +2976,10 @@
         2272,
         2240
       ],
-      "executeOnce": true
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
     },
     {
       "parameters": {
