@@ -8,16 +8,13 @@ Import [`workflow.json`](workflow.json) into n8n. Tested on n8n 2.44.6 with Odoo
 
 ## What happens to each enquiry
 
-1. **Your form posts to the webhook**, as JSON or a plain HTML form. Field names are matched for you: `email`, `your-email`, `Work email`, `fields[email][value]` (Elementor), Webflow's `data` object and Tally's label/value pairs all work. Anything else the visitor typed is kept on the lead.
-2. **Spam is dropped quietly**: a hidden honeypot field, forms sent faster than a person could fill them in, messages full of links, floods from one browser, and the same message sent twice in 30 minutes. Bots get the same "thank you" as people, so they learn nothing.
-3. **The visitor gets an answer at once**, before Odoo is touched: JSON for forms that post with JavaScript, a 303 redirect to your thank-you page for plain HTML forms, or a short page.
-4. **Odoo is checked by email.**
-   - An **open lead** from the same person gets the new message as a note, plus a To-Do. No duplicate.
-   - A **contact** with the same email is named on the lead, but not linked: form emails aren't verified, and a linked lead would copy the form's phone onto the contact.
-   - Otherwise a **new lead** is created with the message, page, campaign (UTM) details, tags and source.
-5. **Team and owner** come from your routes, matched on keywords in the topic. The owner gets a **To-Do**, due in business days (Monday to Friday, in your time zone).
-6. **Google Chat**: the owner gets a direct message with the details. Your team space gets a short post that @mentions them and holds no contact details.
-7. **If Odoo can't be reached**, the owner still gets the enquiry in Chat. With nobody to tell, the run fails, so it shows in n8n and your error workflow.
+The canvas has five numbered sections, one per stage.
+
+1. **Take in the form.** Your form posts to the webhook, as JSON or a plain HTML form. Field names are matched for you: `email`, `your-email`, `Work email`, `fields[email][value]` (Elementor), Webflow's `data` object and Tally's label/value pairs all work. Anything else the visitor typed is kept on the lead. The visitor gets an answer at once, before Odoo is touched: JSON for forms that post with JavaScript, a 303 redirect to your thank-you page for plain HTML forms, or a short page. A bad email address gets a 400 and a clear message.
+2. **Screen out spam.** A hidden honeypot field, forms sent faster than a person could fill them in, messages full of links, floods from one browser and the same message sent twice in 30 minutes are all dropped quietly. Bots get the same "thank you" as people, so they learn nothing. Recent sends are remembered in an n8n Data table as hashes only, never as emails or messages.
+3. **Pick the team and owner.** Keywords in the topic (or the message, if the form has no topic) choose a route: Support, Partners or everything else. Each route names an Odoo sales team and, optionally, an owner and tags. Without an owner, the team's leader gets the lead.
+4. **Save it in Odoo.** If the same email has an open lead, the new message goes on it as a note. Otherwise a new lead is created with the message, page, campaign (UTM) details and tags. The owner gets a **To-Do**, due in business days (Monday to Friday, in your time zone).
+5. **Tell the owner in Google Chat.** The owner gets a direct message with the details. Your team space gets a short post that @mentions them and holds no contact details. If Odoo can't be reached, the owner still gets the enquiry in Chat. With nobody to tell, the run fails, so it shows in n8n and your error workflow.
 
 ## What people see in Google Chat
 
@@ -33,30 +30,29 @@ The space shows the company, or "Someone at Acme" from a business email, or "A w
 
 ## Setup
 
-1. **Odoo API key.** In Odoo, open your avatar → My Preferences → Account Security → New API Key. Connect it in the ten Odoo steps (credential type **Odoo API (API Key)**: your Odoo address, the database name, the key). This uses Odoo's JSON-2 API, Odoo 19 or later; on Odoo Online it needs the Custom plan. On Odoo 14–18, switch the Odoo steps to **Username & Password** (not tested here).
-2. **Google Chat (OAuth2).** In Google Cloud, turn on the Google Chat API and, on its Configuration tab, set **Markup syntax** to **CHAT**. Connect the same credential in **Open a chat with the owner**, **Send the owner a DM**, **Find the owner in the space** and **Post in the team space**. Messages come from the account you sign in with; use a shared sales account. That account must be a member of the team space.
-3. **Settings:** fill in the values below. Set an owner: they get unrouted leads and the "Odoo unreachable" messages.
-4. Run **Try it with a sample enquiry**, check the lead in Odoo and the messages in Chat, then publish and point your form at the webhook's production URL.
+1. **Data table.** Run **Run once to set up**. It creates the `form_recent_sends` table the spam checks use, and does nothing if the table already exists.
+2. **Odoo API key.** In Odoo, open your avatar → My Preferences → Account Security → New API Key. Connect it in the Odoo steps (credential type **Odoo API (API Key)**: your Odoo address, the database name, the key). This uses Odoo's JSON-2 API, so it needs Odoo 19 or later; on Odoo Online it needs the Custom plan.
+3. **Google Chat (OAuth2).** In Google Cloud, turn on the Google Chat API and, on its Configuration tab, set **Markup syntax** to **CHAT**. Connect the credential in **Open a chat with the owner**, **Send the owner a DM**, **Find the owner in the space** and **Post in the team space**. Messages come from the account you sign in with, so use a shared sales account, and make it a member of the team space.
+4. **Settings and routes.** Fill in **Settings** (below), and in **Support route**, **Partners route** and **Everything else** put your own Odoo sales team names. To change which words pick a route, edit the rules in **Which team?**.
+5. **Try it.** Run **Try it with a sample enquiry**, then check the lead in Odoo and the messages in Chat.
+6. **Go live.** Publish the workflow and point your form at the webhook's production URL.
 
 | Setting | What to put |
 | --- | --- |
 | `odooUrl` | Your Odoo address, for the "Open in Odoo" links, for example `https://acme.odoo.com`. |
-| `defaultTeam` | The sales team for enquiries no route matches, as named in Odoo (CRM → Configuration → Sales Teams). |
-| `defaultOwnerLogin` | The Odoo login or email of the person who owns unrouted leads. |
-| `routes` | One route per line or `;`: `keywords => Team => owner login or email => tags`. Keywords are comma-separated and match the start of a word in the topic (or the message, if the form has no topic). Owner and tags are optional; a route without an owner goes to the team's leader. Example: `support, bug => Support => sue@acme.com => Support request` |
 | `tags` | Tags every lead gets, comma-separated. They must already exist in Odoo. Visitors can never pick tags. |
-| `sourceName` | A UTM source to set, such as `Website`. Create it in Odoo first; leave empty to skip. |
-| `leadType` | `lead`, `opportunity`, or empty to let Odoo decide (it uses leads when the Leads setting is on). |
 | `followUpBusinessDays` | Business days until the To-Do is due. 1 by default. |
 | `followUpSummary` | The To-Do's title. |
 | `timeZone` | Your time zone, for due dates and times, for example `Europe/London`. |
-| `dmTheOwner` | Send the owner a direct message. On by default. |
-| `googleChatSpace` | The team space, as `spaces/AAAA…` (the part after `/chat/` in the space's address, with `spaces/` in front). Empty to skip. |
+| `googleChatSpace` | The team space, as `spaces/AAAA…` (the part after `/chat/` in the space's address, with `spaces/` in front). Empty to skip the space post. |
+| `fallbackOwnerEmail` | Who gets the Chat message when a route's team has no leader and no owner is set. |
 | `thankYouUrl` | Where plain HTML forms go after sending. Empty to show a short "Thank you" page. |
 | `honeypotField` | The name of a hidden field your form includes and people never fill in. `fax_number` by default. |
-| `minSecondsToFill` | If the form sends `started_at` (the time the page loaded), sends faster than this are spam. |
-| `maxLinksInMessage` | More links than this in the message is spam. |
-| `maxPerHourPerIp` | Most enquiries per hour from one browser address (IPv6 is counted per /64 network). Posts relayed by a form service from its own server aren't counted. |
+| `minSecondsToFill` | If the form sends `started_at` (the time the page loaded), sends faster than this are spam. 3 by default. |
+| `maxLinksInMessage` | More links than this in the message is spam. 3 by default. |
+| `maxPerHourPerIp` | Most enquiries per hour from one browser address (IPv6 is counted per /64 network). Posts relayed by a form service from its own server aren't counted. 10 by default. |
+
+Each route step holds three fields: `team` (the sales team's name in Odoo), `owner` (an Odoo login or email; empty means the team's leader) and `tags` (extra tags for that route).
 
 ## Adding it to your form
 
@@ -79,8 +75,9 @@ Form services that post JSON (Webflow, Tally, Typeform, Elementor webhooks) can 
 
 ## Good to know
 
-- Nothing is installed in Odoo, and no custom code runs there. Lookups find users, teams, tags, sources and the To-Do type by name, so no ids are hard-coded.
-- Remembering repeated sends and floods works only in published runs. A repeat sent before the first run finishes can still make two leads, so disable your form's button after the first click.
+- Nothing is installed in Odoo, and no custom code runs there. Teams, users, tags and the To-Do type are found by name, so no ids are hard-coded.
+- A lead is never linked to an existing contact: form emails aren't verified, and a linked lead would copy the form's phone onto the contact.
+- Repeats are caught for 30 minutes. A repeat sent before the first run finishes can still make a second lead, so disable your form's button after the first click.
 - If two copies of this workflow are published, change the webhook path in one of them.
 - Your Odoo automation rules still run on the new leads, as they would for any lead.
 
