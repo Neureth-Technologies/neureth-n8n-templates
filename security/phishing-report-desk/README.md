@@ -2,7 +2,7 @@
 
 When staff forward a suspicious email to IT, someone has to check it, decide, and write back. Most teams answer late or not at all, and the tenth report of the same campaign gets checked from scratch. This workflow runs that desk in n8n: it checks every reported email, investigates new ones with a Claude agent, asks your security lead only when it isn't sure, and answers every person who reported it.
 
-Import [`workflow.json`](workflow.json) into n8n. Tested on n8n 2.44.6.
+Import [`workflow.json`](workflow.json) into n8n, or get it from [the n8n template library](https://n8n.io/workflows/24617-triage-staff-reported-phishing-with-gmail-claude-virustotal-and-urlscanio/), where it was published on 11 Dec 2026. Tested on n8n 2.44.6.
 
 ![The decision email your security lead gets](images/decision-email.png)
 

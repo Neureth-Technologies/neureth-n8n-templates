@@ -2,7 +2,7 @@
 
 Most sign-in alerts are the person themselves: a trip, a new phone, a VPN. Asking them about every one wears them out, and asking them is unsafe when the account may already be taken over, because whoever holds the account can answer. This desk looks up the facts first, closes the alerts it recognises without bothering anyone, asks the person only when that helps, remembers every place they confirm, and gives your security team a one-click lock-out when the answer, the silence or the evidence says it wasn't them.
 
-Import [`workflow.json`](workflow.json) into n8n. Tested on n8n 2.44.6. The canvas reads in nine numbered sections, and only one step, **Read the alert**, is code.
+Import [`workflow.json`](workflow.json) into n8n, or get it from [the n8n template library](https://n8n.io/workflows/24985-triage-sign-in-alerts-with-abuseipdb-claude-google-chat-and-workspace/), where it was published on 18 Dec 2026. Tested on n8n 2.44.6. The canvas reads in eight numbered sections, and only one step, **Read the alert**, is code.
 
 ## What it adds to the template library
 

@@ -1,6 +1,6 @@
 # n8n workflow templates
 
-Workflow templates for [n8n](https://n8n.io), built and tested by Neureth Consultancy, a service of Neureth Technologies Private Limited. Every template here is free to import today, and we're adding them to the n8n template library one at a time, as n8n reviews each one.
+Workflow templates for [n8n](https://n8n.io), built and tested by Neureth Consultancy, a service of Neureth Technologies Private Limited. Every template here is free to import today. Two are already in the n8n template library, on [our creator page](https://n8n.io/creators/neureth-technologies/): the [AI phishing report desk](https://n8n.io/workflows/24617-triage-staff-reported-phishing-with-gmail-claude-virustotal-and-urlscanio/) and the [sign-in alert desk](https://n8n.io/workflows/24985-triage-sign-in-alerts-with-abuseipdb-claude-google-chat-and-workspace/). We're adding the others one at a time, as n8n reviews each one.
 
 ## What's here
 
